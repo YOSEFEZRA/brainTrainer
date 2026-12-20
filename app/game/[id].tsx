@@ -3,16 +3,18 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Card, Chip, EmptyState, Screen, SectionTitle } from '../../src/components/ui';
+import { Card, Chip, EmptyState, PrimaryButton, Screen, SectionTitle } from '../../src/components/ui';
 import { getGameById } from '../../src/constants/games';
 import { colors, radius, spacing } from '../../src/constants/theme';
 import { he } from '../../src/i18n';
+import { useAppState } from '../../src/store/app-context';
 import type { DifficultyId } from '../../src/types/game';
 
 export default function GameDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const game = getGameById(id);
   const [difficulty, setDifficulty] = useState<DifficultyId>('easy');
+  const { lastResults } = useAppState();
 
   if (!game) {
     return (
@@ -76,24 +78,40 @@ export default function GameDetailScreen() {
         </View>
       </View>
 
-      <Card style={styles.phaseNotice}>
-        <Ionicons name="construct-outline" size={22} color={colors.highlight} />
-        <View style={styles.phaseNoticeBody}>
-          <Text style={styles.phaseNoticeTitle}>{he.common.comingInPhase(game.availableInPhase)}</Text>
-          <Text style={styles.phaseNoticeText}>
-            בשלב הנוכחי נבנתה התשתית: ניווט, ספריית משחקים ועיצוב. מנגנון המשחק, הניקוד ושמירת
-            התוצאות יתווספו בשלבים הבאים — בלי כפתור התחלה מזויף.
-          </Text>
-        </View>
-      </Card>
+      <PrimaryButton
+        label={`התחילו לשחק · ${selected?.labelHe ?? ''}`}
+        icon="play"
+        onPress={() =>
+          router.push({ pathname: '/play/[id]', params: { id: game.id, difficulty } })
+        }
+      />
+      <Text style={styles.memoryNote}>
+        התוצאה תישמר כרגע בזיכרון בלבד ותוצג כאן ובמסך הבית. שמירה קבועה והיסטוריה מלאה
+        יגיעו בשלב 3 (SQLite).
+      </Text>
 
       <View style={styles.section}>
         <SectionTitle title="היסטוריית ביצועים" />
-        <EmptyState
-          icon="stats-chart-outline"
-          title="עדיין אין היסטוריה"
-          message="אחרי שתשחקו במשחק הזה, התוצאות והשיא האישי יופיעו כאן."
-        />
+        {lastResults[game.id] ? (
+          <Card style={styles.lastResult}>
+            <Ionicons name="trophy-outline" size={26} color="#FFC24D" />
+            <View style={styles.lastResultBody}>
+              <Text style={styles.lastResultTitle}>
+                תוצאה אחרונה: {lastResults[game.id]?.headlineHe}
+              </Text>
+              <Text style={styles.lastResultDetail}>{lastResults[game.id]?.detailHe}</Text>
+              <Text style={styles.lastResultNote}>
+                נשמרה בזיכרון בלבד בהפעלה הנוכחית — היסטוריה קבועה בשלב 3.
+              </Text>
+            </View>
+          </Card>
+        ) : (
+          <EmptyState
+            icon="stats-chart-outline"
+            title="עדיין אין היסטוריה"
+            message="אחרי שתשחקו במשחק הזה, התוצאה האחרונה תופיע כאן (בזיכרון בלבד עד שלב 3)."
+          />
+        )}
       </View>
     </Screen>
   );
@@ -151,14 +169,16 @@ const styles = StyleSheet.create({
   stepNumberText: { fontSize: 14, fontWeight: '800' },
   stepText: { flex: 1, color: colors.text, fontSize: 15, lineHeight: 22, textAlign: 'right' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  phaseNotice: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-    borderColor: 'rgba(255, 77, 109, 0.4)',
-    backgroundColor: colors.highlightSoft,
+  memoryNote: {
+    color: colors.textFaint,
+    fontSize: 12,
+    lineHeight: 18,
+    textAlign: 'center',
+    marginTop: -spacing.sm,
   },
-  phaseNoticeBody: { flex: 1, gap: 2 },
-  phaseNoticeTitle: { color: colors.text, fontSize: 16, fontWeight: '800', textAlign: 'right' },
-  phaseNoticeText: { color: colors.textMuted, fontSize: 14, lineHeight: 21, textAlign: 'right' },
+  lastResult: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+  lastResultBody: { flex: 1, gap: 2 },
+  lastResultTitle: { color: colors.text, fontSize: 16, fontWeight: '800', textAlign: 'right' },
+  lastResultDetail: { color: colors.textMuted, fontSize: 14, textAlign: 'right' },
+  lastResultNote: { color: colors.textFaint, fontSize: 12, textAlign: 'right' },
 });

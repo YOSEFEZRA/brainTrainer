@@ -40,7 +40,7 @@ export default function SettingsScreen() {
             ))}
           </View>
           <Text style={styles.note}>
-            עברית (מימין לשמאל) היא שפת הממשק בשלב 1. התשתית מוכנה לאנגלית, שתתווסף עם תרגום
+            עברית (מימין לשמאל) היא שפת הממשק כרגע. התשתית מוכנה לאנגלית, שתתווסף עם תרגום
             מלא של כל המסכים.
           </Text>
         </Card>
@@ -64,7 +64,7 @@ export default function SettingsScreen() {
             <View style={styles.rowBody}>
               <Text style={styles.rowTitle}>אפקטי קול במשחקים</Text>
               <Text style={styles.note}>
-                ההעדפה נשמרת בזיכרון בלבד בשלב 1; היא תחול על המשחקים משלב 2 ותישמר קבוע משלב 3.
+                המשחקים עדיין בלי צלילים; ההעדפה נשמרת בזיכרון בלבד כרגע ותישמר קבוע משלב 3.
               </Text>
             </View>
             <View style={{ direction: 'ltr' }}>
@@ -91,7 +91,7 @@ export default function SettingsScreen() {
         </Card>
       </View>
 
-      <Text style={styles.version}>BrainTrainer · גרסה 1.0.0 · שלב 1 — תשתית</Text>
+      <Text style={styles.version}>BrainTrainer · גרסה 1.0.0 · שלב 2 — משחקים</Text>
     </Screen>
   );
 }

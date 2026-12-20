@@ -27,3 +27,21 @@ export interface GameDefinition {
   /** Phase in which the playable game lands. All three MVP games: Phase 2. */
   availableInPhase: number;
 }
+
+/**
+ * One finished game, as shown on result screens and (in Phase 2) kept in
+ * memory only. Phase 3 persists these in SQLite as unified sessions; the
+ * shape is deliberately close to what that table will need.
+ */
+export interface GameResult {
+  gameId: GameId;
+  difficulty: DifficultyId;
+  score: number;
+  /** Short Hebrew headline, e.g. "ניקוד 720". */
+  headlineHe: string;
+  /** One-line Hebrew summary of the key numbers. */
+  detailHe: string;
+  durationSeconds: number;
+  /** Epoch milliseconds when the game finished. */
+  playedAt: number;
+}

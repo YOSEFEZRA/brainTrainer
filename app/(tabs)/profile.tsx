@@ -51,7 +51,7 @@ export default function ProfileScreen() {
           />
           <PrimaryButton label={saved ? 'נשמר ✓' : 'שמירה'} icon="save-outline" onPress={save} />
           <Text style={styles.note}>
-            בשלב 1 השם נשמר בזיכרון האפליקציה בלבד וייעלם בסגירתה. שמירה קבועה במסד הנתונים
+            כרגע השם נשמר בזיכרון האפליקציה בלבד וייעלם בסגירתה. שמירה קבועה במסד הנתונים
             המקומי תתווסף בשלב 3.
           </Text>
         </Card>

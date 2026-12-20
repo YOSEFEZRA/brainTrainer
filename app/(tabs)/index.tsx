@@ -9,13 +9,22 @@ import { recommendNextGame } from '../../src/services/recommendation';
 import { useAppState } from '../../src/store/app-context';
 
 /**
- * Phase 1 dashboard. Every number here is an honest zero: no sessions have
- * been recorded yet (games land in Phase 2, persistence in Phase 3), so the
- * dashboard shows empty states instead of invented statistics.
+ * Dashboard. Since Phase 2 the games are playable and the latest result per
+ * game is kept in memory, so the goal/recent sections reflect this session
+ * honestly. Durable history arrives with SQLite in Phase 3 — nothing here
+ * pretends results survive a restart.
  */
 export default function HomeScreen() {
-  const { displayName } = useAppState();
-  const recommendation = recommendNextGame(GAMES, new Set());
+  const { displayName, lastResults } = useAppState();
+  const playedIds = new Set(Object.keys(lastResults) as (keyof typeof lastResults)[]);
+  const recommendation = recommendNextGame(GAMES, playedIds);
+  const recentResults = Object.values(lastResults)
+    .filter((result) => result !== undefined)
+    .sort((a, b) => b.playedAt - a.playedAt);
+  const playedToday = recentResults.length > 0;
+  const totalMinutes = Math.round(
+    recentResults.reduce((sum, result) => sum + result.durationSeconds, 0) / 60,
+  );
 
   return (
     <Screen>
@@ -41,18 +50,22 @@ export default function HomeScreen() {
             <Text style={styles.goalTitle}>היעד היומי</Text>
             <Text style={styles.goalHint}>אימון אחד ביום שומר על הרצף</Text>
           </View>
-          <Text style={styles.goalValue}>0/1</Text>
+          <Text style={styles.goalValue}>{playedToday ? '1/1' : '0/1'}</Text>
         </View>
         <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: '0%' }]} />
+          <View style={[styles.progressFill, { width: playedToday ? '100%' : '0%' }]} />
         </View>
-        <Text style={styles.goalNote}>עדיין לא התאמנתם היום — האימון הראשון יופיע כאן.</Text>
+        <Text style={styles.goalNote}>
+          {playedToday
+            ? 'היעד היומי הושלם. התוצאות נשמרות כרגע בזיכרון בלבד — שמירה קבועה בשלב 3.'
+            : 'עדיין לא התאמנתם היום — האימון הראשון יופיע כאן.'}
+        </Text>
       </Card>
 
       <View style={styles.statsRow}>
-        <StatTile icon="play-circle-outline" value="0" label="אימונים היום" />
+        <StatTile icon="play-circle-outline" value={String(recentResults.length)} label="משחקים ששוחקו" />
         <StatTile icon="flame-outline" value="0" label="ימי רצף" />
-        <StatTile icon="time-outline" value="0" label="דקות אימון כולל" />
+        <StatTile icon="time-outline" value={String(totalMinutes)} label="דקות אימון כולל" />
       </View>
 
       {recommendation ? (
@@ -87,11 +100,35 @@ export default function HomeScreen() {
 
       <View style={styles.section}>
         <SectionTitle title="תוצאות אחרונות" />
-        <EmptyState
-          icon="list-outline"
-          title="עדיין אין תוצאות"
-          message="אחרי האימון הראשון, התוצאות האחרונות שלכם יופיעו כאן."
-        />
+        {recentResults.length > 0 ? (
+          recentResults.map((result) => {
+            const game = GAMES.find((g) => g.id === result.gameId);
+            if (!game) return null;
+            return (
+              <Card key={result.gameId} style={styles.resultRow}>
+                <View style={[styles.resultIcon, { backgroundColor: `${game.accent}26` }]}>
+                  <Ionicons
+                    name={game.icon as keyof typeof Ionicons.glyphMap}
+                    size={22}
+                    color={game.accent}
+                  />
+                </View>
+                <View style={styles.resultBody}>
+                  <Text style={styles.resultTitle}>
+                    {game.titleHe} · {result.headlineHe}
+                  </Text>
+                  <Text style={styles.resultDetail}>{result.detailHe}</Text>
+                </View>
+              </Card>
+            );
+          })
+        ) : (
+          <EmptyState
+            icon="list-outline"
+            title="עדיין אין תוצאות"
+            message="אחרי האימון הראשון, התוצאות האחרונות שלכם יופיעו כאן."
+          />
+        )}
       </View>
 
       <View style={styles.section}>
@@ -99,7 +136,7 @@ export default function HomeScreen() {
         <EmptyState
           icon="ribbon-outline"
           title="עדיין אין שיאים"
-          message="השיא האישי בכל משחק ייקבע מהאימונים שתשלימו."
+          message="שיאים אישיים קבועים ייקבעו מהאימונים שיישמרו במכשיר החל משלב 3."
         />
       </View>
     </Screen>
@@ -170,4 +207,15 @@ const styles = StyleSheet.create({
   recommendBody: { flex: 1, gap: 2 },
   recommendTitle: { color: colors.text, fontSize: 19, fontWeight: '800', textAlign: 'right' },
   recommendReason: { color: colors.textMuted, fontSize: 14, textAlign: 'right' },
+  resultRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  resultIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  resultBody: { flex: 1, gap: 2 },
+  resultTitle: { color: colors.text, fontSize: 16, fontWeight: '700', textAlign: 'right' },
+  resultDetail: { color: colors.textMuted, fontSize: 13, textAlign: 'right' },
 });

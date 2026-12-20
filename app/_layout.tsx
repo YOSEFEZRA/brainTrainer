@@ -23,6 +23,7 @@ export default function RootLayout() {
           }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="game/[id]" />
+          <Stack.Screen name="play/[id]" />
           <Stack.Screen name="settings" />
         </Stack>
       </AppProvider>

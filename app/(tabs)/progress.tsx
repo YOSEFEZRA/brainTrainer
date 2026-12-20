@@ -3,9 +3,15 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Card, EmptyState, Screen, SectionTitle } from '../../src/components/ui';
 import { GAMES } from '../../src/constants/games';
+import { useAppState } from '../../src/store/app-context';
 import { colors, radius, spacing } from '../../src/constants/theme';
 
 export default function ProgressScreen() {
+  const { lastResults } = useAppState();
+  const results = Object.values(lastResults).filter((r) => r !== undefined);
+  const totalMinutes = Math.round(
+    results.reduce((sum, r) => sum + r.durationSeconds, 0) / 60,
+  );
   return (
     <Screen>
       <View style={styles.header}>
@@ -14,8 +20,8 @@ export default function ProgressScreen() {
       </View>
 
       <View style={styles.statsRow}>
-        <SummaryTile value="0" label="אימונים סך הכל" />
-        <SummaryTile value="0" label="דקות אימון כולל" />
+        <SummaryTile value={String(results.length)} label="משחקים ששוחקו" />
+        <SummaryTile value={String(totalMinutes)} label="דקות אימון כולל" />
         <SummaryTile value="—" label="דיוק ממוצע" />
       </View>
 
@@ -24,7 +30,7 @@ export default function ProgressScreen() {
         <EmptyState
           icon="stats-chart-outline"
           title="עדיין אין נתונים לגרף"
-          message="הגרפים ייבנו מהאימונים האמיתיים שלכם, החל מהמשחק הראשון בשלב 2 ושמירת הנתונים בשלב 3."
+          message="המשחקים כבר שחיקים, אבל התוצאות נשמרות כרגע בזיכרון בלבד. גרפים והיסטוריה קבועה ייבנו אחרי שמירת הנתונים ב־SQLite בשלב 3."
         />
       </View>
 
@@ -42,7 +48,11 @@ export default function ProgressScreen() {
               </View>
               <View style={styles.gameBody}>
                 <Text style={styles.gameTitle}>{game.titleHe}</Text>
-                <Text style={styles.gameMeta}>0 אימונים · אין שיא אישי עדיין</Text>
+                <Text style={styles.gameMeta}>
+                  {lastResults[game.id]
+                    ? `תוצאה אחרונה: ${lastResults[game.id]?.headlineHe} · ${lastResults[game.id]?.detailHe}`
+                    : 'טרם שוחק בהפעלה הנוכחית'}
+                </Text>
               </View>
             </Card>
           ))}

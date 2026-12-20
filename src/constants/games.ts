@@ -8,8 +8,8 @@ const standardDifficulties = (easy: string, medium: string, hard: string) => [
 ];
 
 /**
- * The Phase 1 games catalog: metadata only. Playable mechanics arrive in
- * Phase 2; nothing here pretends a game is already playable.
+ * The games catalog: metadata for the three playable MVP games (Phase 2).
+ * Mechanics live in src/services/*-game.ts and src/components/games/.
  */
 export const GAMES: GameDefinition[] = [
   {
