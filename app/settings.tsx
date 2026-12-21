@@ -5,10 +5,11 @@ import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { Card, Chip, Screen, SectionTitle } from '../src/components/ui';
 import { colors, spacing } from '../src/constants/theme';
 import { supportedLocales } from '../src/i18n';
+import { STORAGE_KIND_LABEL_HE } from '../src/services/storage';
 import { useAppState } from '../src/store/app-context';
 
 export default function SettingsScreen() {
-  const { soundEnabled, setSoundEnabled } = useAppState();
+  const { soundEnabled, setSoundEnabled, storageKind, schemaVersion, summary } = useAppState();
 
   return (
     <Screen>
@@ -64,7 +65,7 @@ export default function SettingsScreen() {
             <View style={styles.rowBody}>
               <Text style={styles.rowTitle}>אפקטי קול במשחקים</Text>
               <Text style={styles.note}>
-                המשחקים עדיין בלי צלילים; ההעדפה נשמרת בזיכרון בלבד כרגע ותישמר קבוע משלב 3.
+                המשחקים עדיין בלי צלילים; ההעדפה נשמרת במכשיר ותופעל כשייווספו צלילים.
               </Text>
             </View>
             <View style={{ direction: 'ltr' }}>
@@ -83,15 +84,23 @@ export default function SettingsScreen() {
       <View style={styles.section}>
         <SectionTitle title="נתונים" />
         <Card style={styles.card}>
-          <Text style={styles.rowTitle}>אין נתונים שמורים עדיין</Text>
+          <Text style={styles.rowTitle}>
+            {summary.totalSessions > 0
+              ? `${summary.totalSessions} אימונים שמורים במכשיר`
+              : 'עדיין אין אימונים שמורים'}
+          </Text>
           <Text style={styles.note}>
-            האפליקציה פועלת בלי חיבור לאינטרנט ואינה שולחת נתונים לשום שרת. מסד הנתונים המקומי
-            (SQLite), גיבוי ושחזור יתווספו בשלבים הבאים.
+            האפליקציה פועלת בלי חיבור לאינטרנט ואינה שולחת נתונים לשום שרת.{' '}
+            {storageKind ? STORAGE_KIND_LABEL_HE[storageKind] : 'טוען אחסון…'}
+            {storageKind === 'sqlite' && schemaVersion
+              ? ` · גרסת סכמה ${schemaVersion}`
+              : ''}
+            . גיבוי ושחזור יתווספו בשלב 7.
           </Text>
         </Card>
       </View>
 
-      <Text style={styles.version}>BrainTrainer · גרסה 1.0.0 · שלב 2 — משחקים</Text>
+      <Text style={styles.version}>BrainTrainer · גרסה 1.0.0 · שלב 3 — נתונים מקומיים</Text>
     </Screen>
   );
 }

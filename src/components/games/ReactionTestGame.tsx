@@ -80,6 +80,14 @@ export function ReactionTestGame({
       detailHe: `חציון ${stats.medianMs} מ״ש · הטוב ביותר ${stats.bestMs} מ״ש · ${finalTimes.length} סבבים`,
       durationSeconds: seconds,
       playedAt: Date.now(),
+      metrics: {
+        rounds: finalTimes.length,
+        medianMs: stats.medianMs,
+        meanMs: stats.meanMs,
+        bestMs: stats.bestMs,
+        worstMs: stats.worstMs,
+        falseStarts: stats.falseStarts,
+      },
     });
   }
 

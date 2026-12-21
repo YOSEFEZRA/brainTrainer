@@ -5,25 +5,23 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Card, EmptyState, PrimaryButton, Screen, SectionTitle } from '../../src/components/ui';
 import { GAMES } from '../../src/constants/games';
 import { colors, radius, spacing } from '../../src/constants/theme';
+import { formatPlayedAtHe } from '../../src/services/format';
 import { recommendNextGame } from '../../src/services/recommendation';
+import { STORAGE_KIND_LABEL_HE } from '../../src/services/storage';
 import { useAppState } from '../../src/store/app-context';
 
 /**
- * Dashboard. Since Phase 2 the games are playable and the latest result per
- * game is kept in memory, so the goal/recent sections reflect this session
- * honestly. Durable history arrives with SQLite in Phase 3 — nothing here
- * pretends results survive a restart.
+ * Dashboard (Phase 3): goal, totals, streak, recent sessions and personal
+ * bests are all derived from the stored session history (SQLite on device).
+ * Before the initial load finishes the numbers are simply the empty state.
  */
 export default function HomeScreen() {
-  const { displayName, lastResults } = useAppState();
-  const playedIds = new Set(Object.keys(lastResults) as (keyof typeof lastResults)[]);
-  const recommendation = recommendNextGame(GAMES, playedIds);
-  const recentResults = Object.values(lastResults)
-    .filter((result) => result !== undefined)
-    .sort((a, b) => b.playedAt - a.playedAt);
-  const playedToday = recentResults.length > 0;
-  const totalMinutes = Math.round(
-    recentResults.reduce((sum, result) => sum + result.durationSeconds, 0) / 60,
+  const { displayName, summary, storageKind, storageErrorHe } = useAppState();
+  const recommendation = recommendNextGame(GAMES, summary.playedGameIds);
+  const recentResults = summary.recent.slice(0, 5);
+  const playedToday = summary.playedToday;
+  const bests = GAMES.map((game) => ({ game, stats: summary.perGame[game.id] })).filter(
+    (entry) => entry.stats.bestScore !== null,
   );
 
   return (
@@ -57,15 +55,17 @@ export default function HomeScreen() {
         </View>
         <Text style={styles.goalNote}>
           {playedToday
-            ? 'היעד היומי הושלם. התוצאות נשמרות כרגע בזיכרון בלבד — שמירה קבועה בשלב 3.'
+            ? summary.todayCount > 1
+              ? `היעד היומי הושלם — ${summary.todayCount} אימונים היום.`
+              : 'היעד היומי הושלם. כל הכבוד!'
             : 'עדיין לא התאמנתם היום — האימון הראשון יופיע כאן.'}
         </Text>
       </Card>
 
       <View style={styles.statsRow}>
-        <StatTile icon="play-circle-outline" value={String(recentResults.length)} label="משחקים ששוחקו" />
-        <StatTile icon="flame-outline" value="0" label="ימי רצף" />
-        <StatTile icon="time-outline" value={String(totalMinutes)} label="דקות אימון כולל" />
+        <StatTile icon="play-circle-outline" value={String(summary.totalSessions)} label="משחקים ששוחקו" />
+        <StatTile icon="flame-outline" value={String(summary.currentStreakDays)} label="ימי רצף" />
+        <StatTile icon="time-outline" value={String(summary.totalMinutes)} label="דקות אימון כולל" />
       </View>
 
       {recommendation ? (
@@ -105,7 +105,7 @@ export default function HomeScreen() {
             const game = GAMES.find((g) => g.id === result.gameId);
             if (!game) return null;
             return (
-              <Card key={result.gameId} style={styles.resultRow}>
+              <Card key={result.id} style={styles.resultRow}>
                 <View style={[styles.resultIcon, { backgroundColor: `${game.accent}26` }]}>
                   <Ionicons
                     name={game.icon as keyof typeof Ionicons.glyphMap}
@@ -117,7 +117,9 @@ export default function HomeScreen() {
                   <Text style={styles.resultTitle}>
                     {game.titleHe} · {result.headlineHe}
                   </Text>
-                  <Text style={styles.resultDetail}>{result.detailHe}</Text>
+                  <Text style={styles.resultDetail}>
+                    {result.detailHe} · {formatPlayedAtHe(result.playedAt)}
+                  </Text>
                 </View>
               </Card>
             );
@@ -133,12 +135,39 @@ export default function HomeScreen() {
 
       <View style={styles.section}>
         <SectionTitle title="שיאים אישיים" />
-        <EmptyState
-          icon="ribbon-outline"
-          title="עדיין אין שיאים"
-          message="שיאים אישיים קבועים ייקבעו מהאימונים שיישמרו במכשיר החל משלב 3."
-        />
+        {bests.length > 0 ? (
+          bests.map(({ game, stats }) => (
+            <Card key={game.id} style={styles.resultRow}>
+              <View style={[styles.resultIcon, { backgroundColor: `${game.accent}26` }]}>
+                <Ionicons
+                  name={game.icon as keyof typeof Ionicons.glyphMap}
+                  size={22}
+                  color={game.accent}
+                />
+              </View>
+              <View style={styles.resultBody}>
+                <Text style={styles.resultTitle}>
+                  {game.titleHe} · ניקוד {stats.bestScore}
+                </Text>
+                <Text style={styles.resultDetail}>
+                  {stats.count} אימונים · ממוצע {stats.averageScore}
+                </Text>
+              </View>
+            </Card>
+          ))
+        ) : (
+          <EmptyState
+            icon="ribbon-outline"
+            title="עדיין אין שיאים"
+            message="אחרי האימון הראשון, השיא האישי שלכם בכל משחק יופיע כאן."
+          />
+        )}
       </View>
+
+      {storageKind && storageKind !== 'sqlite' ? (
+        <Text style={styles.storageNote}>{STORAGE_KIND_LABEL_HE[storageKind]}</Text>
+      ) : null}
+      {storageErrorHe ? <Text style={styles.storageNote}>{storageErrorHe}</Text> : null}
     </Screen>
   );
 }
@@ -218,4 +247,5 @@ const styles = StyleSheet.create({
   resultBody: { flex: 1, gap: 2 },
   resultTitle: { color: colors.text, fontSize: 16, fontWeight: '700', textAlign: 'right' },
   resultDetail: { color: colors.textMuted, fontSize: 13, textAlign: 'right' },
+  storageNote: { color: colors.textFaint, fontSize: 12, lineHeight: 18, textAlign: 'center' },
 });

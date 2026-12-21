@@ -7,6 +7,7 @@ import { Card, Chip, EmptyState, PrimaryButton, Screen, SectionTitle } from '../
 import { getGameById } from '../../src/constants/games';
 import { colors, radius, spacing } from '../../src/constants/theme';
 import { he } from '../../src/i18n';
+import { formatPlayedAtHe } from '../../src/services/format';
 import { useAppState } from '../../src/store/app-context';
 import type { DifficultyId } from '../../src/types/game';
 
@@ -14,7 +15,7 @@ export default function GameDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const game = getGameById(id);
   const [difficulty, setDifficulty] = useState<DifficultyId>('easy');
-  const { lastResults } = useAppState();
+  const { sessions, summary } = useAppState();
 
   if (!game) {
     return (
@@ -86,30 +87,39 @@ export default function GameDetailScreen() {
         }
       />
       <Text style={styles.memoryNote}>
-        התוצאה תישמר כרגע בזיכרון בלבד ותוצג כאן ובמסך הבית. שמירה קבועה והיסטוריה מלאה
-        יגיעו בשלב 3 (SQLite).
+        התוצאה תישמר במכשיר ותוצג כאן, במסך הבית ובהתקדמות — גם אחרי סגירת האפליקציה.
       </Text>
 
       <View style={styles.section}>
-        <SectionTitle title="היסטוריית ביצועים" />
-        {lastResults[game.id] ? (
-          <Card style={styles.lastResult}>
-            <Ionicons name="trophy-outline" size={26} color="#FFC24D" />
-            <View style={styles.lastResultBody}>
-              <Text style={styles.lastResultTitle}>
-                תוצאה אחרונה: {lastResults[game.id]?.headlineHe}
-              </Text>
-              <Text style={styles.lastResultDetail}>{lastResults[game.id]?.detailHe}</Text>
-              <Text style={styles.lastResultNote}>
-                נשמרה בזיכרון בלבד בהפעלה הנוכחית — היסטוריה קבועה בשלב 3.
-              </Text>
-            </View>
-          </Card>
+        <SectionTitle
+          title="היסטוריית ביצועים"
+          hint={
+            summary.perGame[game.id].count > 0
+              ? `${summary.perGame[game.id].count} אימונים · שיא ${summary.perGame[game.id].bestScore} · ממוצע ${summary.perGame[game.id].averageScore}`
+              : undefined
+          }
+        />
+        {sessions.filter((session) => session.gameId === game.id).length > 0 ? (
+          sessions
+            .filter((session) => session.gameId === game.id)
+            .slice(0, 5)
+            .map((session) => (
+              <Card key={session.id} style={styles.lastResult}>
+                <Ionicons name="trophy-outline" size={26} color="#FFC24D" />
+                <View style={styles.lastResultBody}>
+                  <Text style={styles.lastResultTitle}>{session.headlineHe}</Text>
+                  <Text style={styles.lastResultDetail}>{session.detailHe}</Text>
+                  <Text style={styles.lastResultNote}>
+                    {formatPlayedAtHe(session.playedAt)}
+                  </Text>
+                </View>
+              </Card>
+            ))
         ) : (
           <EmptyState
             icon="stats-chart-outline"
             title="עדיין אין היסטוריה"
-            message="אחרי שתשחקו במשחק הזה, התוצאה האחרונה תופיע כאן (בזיכרון בלבד עד שלב 3)."
+            message="אחרי שתשחקו במשחק הזה, התוצאות יישמרו כאן במכשיר."
           />
         )}
       </View>

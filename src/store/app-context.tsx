@@ -2,52 +2,170 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
 
-import type { GameId, GameResult } from '../types/game';
+import { SETTING_KEYS } from '../services/database';
+import { summarizeSessions, type SessionsSummary } from '../services/sessions';
+import { openStorage, type StorageBackend, type StorageKind } from '../services/storage';
+import type { GameId, GameResult, GameSession } from '../types/game';
 
 /**
- * In-memory app state: profile name, sound preference and — since Phase 2 —
- * the latest result per game.
- *
- * Deliberately NOT persisted yet: durable storage arrives with the SQLite
- * phase (Phase 3), and the UI says so wherever these values are shown.
- * No Zustand yet — React context is enough until shared state grows.
+ * App state backed by durable storage (Phase 3): sessions and settings are
+ * loaded from SQLite on device (localStorage in the web preview, memory if
+ * neither is available — see services/storage.ts) and every finished game /
+ * settings change is written back. The UI labels the active backend, so a
+ * fallback is never mistaken for durable storage.
  */
 interface AppState {
+  /** False until the initial load from storage finished. */
+  isReady: boolean;
+  storageKind: StorageKind | null;
+  schemaVersion: number | null;
+  /** Set when a write failed; the value is kept in memory for this run. */
+  storageErrorHe: string | null;
   displayName: string;
   setDisplayName: (name: string) => void;
   soundEnabled: boolean;
   setSoundEnabled: (enabled: boolean) => void;
-  /** Latest finished result per game, this session only. */
-  lastResults: Partial<Record<GameId, GameResult>>;
+  /** All stored sessions, newest first. */
+  sessions: GameSession[];
+  /** Derived totals/streak/per-game stats over `sessions`. */
+  summary: SessionsSummary;
+  /** Latest finished session per game. */
+  lastResults: Partial<Record<GameId, GameSession>>;
   recordResult: (result: GameResult) => void;
 }
 
 const AppContext = createContext<AppState | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [displayName, setDisplayName] = useState('');
-  const [soundEnabled, setSoundEnabled] = useState(true);
-  const [lastResults, setLastResults] = useState<Partial<Record<GameId, GameResult>>>({});
+  const [isReady, setIsReady] = useState(false);
+  const [storageKind, setStorageKind] = useState<StorageKind | null>(null);
+  const [schemaVersion, setSchemaVersion] = useState<number | null>(null);
+  const [storageErrorHe, setStorageErrorHe] = useState<string | null>(null);
+  const [displayName, setDisplayNameState] = useState('');
+  const [soundEnabled, setSoundEnabledState] = useState(true);
+  const [sessions, setSessions] = useState<GameSession[]>([]);
+  const backendRef = useRef<StorageBackend | null>(null);
+  // Writes that happen before the initial load finishes are queued and
+  // flushed once the backend is open, so an early finish is never lost.
+  const pendingRef = useRef<(() => Promise<void>)[]>([]);
 
-  const recordResult = useCallback((result: GameResult) => {
-    setLastResults((current) => ({ ...current, [result.gameId]: result }));
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const backend = await openStorage();
+      const [loadedSessions, settings] = await Promise.all([
+        backend.loadSessions().catch(() => [] as GameSession[]),
+        backend.loadSettings().catch(() => ({}) as Record<string, string>),
+      ]);
+      if (cancelled) return;
+      backendRef.current = backend;
+      setStorageKind(backend.kind);
+      setSchemaVersion(backend.schemaVersion);
+      // Keep any optimistic (not yet stored) sessions recorded during load.
+      setSessions((current) => [
+        ...current.filter((session) => session.id < 0),
+        ...loadedSessions,
+      ]);
+      if (settings[SETTING_KEYS.displayName] !== undefined) {
+        setDisplayNameState(settings[SETTING_KEYS.displayName]);
+      }
+      if (settings[SETTING_KEYS.soundEnabled] !== undefined) {
+        setSoundEnabledState(settings[SETTING_KEYS.soundEnabled] === '1');
+      }
+      setIsReady(true);
+      const pending = pendingRef.current;
+      pendingRef.current = [];
+      for (const write of pending) {
+        write().catch(() =>
+          setStorageErrorHe('שמירה למסד הנתונים נכשלה — הנתון נשמר בזיכרון להפעלה זו בלבד.'),
+        );
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  const persist = useCallback((write: (backend: StorageBackend) => Promise<void>) => {
+    const backend = backendRef.current;
+    if (!backend) {
+      pendingRef.current.push(() => write(backendRef.current as StorageBackend));
+      return;
+    }
+    write(backend).catch(() =>
+      setStorageErrorHe('שמירה למסד הנתונים נכשלה — הנתון נשמר בזיכרון להפעלה זו בלבד.'),
+    );
+  }, []);
+
+  const setDisplayName = useCallback(
+    (name: string) => {
+      setDisplayNameState(name);
+      persist((backend) => backend.saveSetting(SETTING_KEYS.displayName, name));
+    },
+    [persist],
+  );
+
+  const setSoundEnabled = useCallback(
+    (enabled: boolean) => {
+      setSoundEnabledState(enabled);
+      persist((backend) => backend.saveSetting(SETTING_KEYS.soundEnabled, enabled ? '1' : '0'));
+    },
+    [persist],
+  );
+
+  const recordResult = useCallback(
+    (result: GameResult) => {
+      // Show it immediately with a temporary negative id; the stored row
+      // (with its real id) replaces it once the write lands.
+      const optimistic: GameSession = { ...result, id: -Date.now() };
+      setSessions((current) => [optimistic, ...current]);
+      persist(async (backend) => {
+        const stored = await backend.insertSession(result);
+        setSessions((current) =>
+          current.map((session) => (session.id === optimistic.id ? stored : session)),
+        );
+      });
+    },
+    [persist],
+  );
+
+  const summary = useMemo(() => summarizeSessions(sessions, Date.now(), 10), [sessions]);
 
   const value = useMemo<AppState>(
     () => ({
+      isReady,
+      storageKind,
+      schemaVersion,
+      storageErrorHe,
       displayName,
       setDisplayName,
       soundEnabled,
       setSoundEnabled,
-      lastResults,
+      sessions,
+      summary,
+      lastResults: summary.lastResults,
       recordResult,
     }),
-    [displayName, soundEnabled, lastResults, recordResult],
+    [
+      isReady,
+      storageKind,
+      schemaVersion,
+      storageErrorHe,
+      displayName,
+      setDisplayName,
+      soundEnabled,
+      setSoundEnabled,
+      sessions,
+      summary,
+      recordResult,
+    ],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

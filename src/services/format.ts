@@ -18,3 +18,20 @@ export function formatDurationHe(totalSeconds: number): string {
   if (seconds === 0) return minutePart;
   return `${minutePart} ו־${seconds} שניות`;
 }
+
+/**
+ * Short Hebrew date-time for history rows: "היום 14:32", "אתמול 09:05",
+ * otherwise "21/12/2026 14:32". Local time, `now` injectable for tests.
+ */
+export function formatPlayedAtHe(playedAt: number, now: number = Date.now()): string {
+  const date = new Date(playedAt);
+  const time = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+  const startOfDay = (value: number) => {
+    const d = new Date(value);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  };
+  const dayDiff = Math.round((startOfDay(now) - startOfDay(playedAt)) / 86_400_000);
+  if (dayDiff === 0) return `היום ${time}`;
+  if (dayDiff === 1) return `אתמול ${time}`;
+  return `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()} ${time}`;
+}

@@ -108,7 +108,7 @@ export function ResultCard({
         ))}
       </View>
       <Text style={styles.memoryNote}>
-        התוצאה נשמרת כרגע בזיכרון בלבד. שמירה קבועה והיסטוריה יגיעו בשלב 3 (SQLite).
+        התוצאה נשמרה במכשיר ותופיע בהיסטוריית האימונים.
       </Text>
       <PrimaryButton label="שחקו שוב" icon="refresh" onPress={onReplay} />
       <Pressable

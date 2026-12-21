@@ -89,6 +89,11 @@ export function NumberSequencesGame({
           detailHe: `${correctCount}/${questions.length} נכונות · ${formatDurationHe(seconds)}`,
           durationSeconds: seconds,
           playedAt: Date.now(),
+          metrics: {
+            questions: questions.length,
+            correct: correctCount,
+            accuracyPercent: Math.round((correctCount / questions.length) * 100),
+          },
         });
       }
       return;

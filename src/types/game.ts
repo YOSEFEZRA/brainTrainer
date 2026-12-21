@@ -29,9 +29,9 @@ export interface GameDefinition {
 }
 
 /**
- * One finished game, as shown on result screens and (in Phase 2) kept in
- * memory only. Phase 3 persists these in SQLite as unified sessions; the
- * shape is deliberately close to what that table will need.
+ * One finished game, as shown on result screens. Since Phase 3 every
+ * finished game is persisted as a unified session (SQLite on device);
+ * `metrics` carries the game-specific numbers behind the headline.
  */
 export interface GameResult {
   gameId: GameId;
@@ -44,4 +44,15 @@ export interface GameResult {
   durationSeconds: number;
   /** Epoch milliseconds when the game finished. */
   playedAt: number;
+  /**
+   * Game-specific numbers, e.g. memory { pairs, moves, mistakes,
+   * accuracyPercent }, reaction { rounds, medianMs, bestMs, falseStarts },
+   * sequences { questions, correct, accuracyPercent }.
+   */
+  metrics?: Record<string, number>;
+}
+
+/** A GameResult as stored: with its database row id. */
+export interface GameSession extends GameResult {
+  id: number;
 }

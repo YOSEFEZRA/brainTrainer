@@ -3,15 +3,13 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Card, EmptyState, Screen, SectionTitle } from '../../src/components/ui';
 import { GAMES } from '../../src/constants/games';
+import { formatPlayedAtHe } from '../../src/services/format';
+import { STORAGE_KIND_LABEL_HE } from '../../src/services/storage';
 import { useAppState } from '../../src/store/app-context';
 import { colors, radius, spacing } from '../../src/constants/theme';
 
 export default function ProgressScreen() {
-  const { lastResults } = useAppState();
-  const results = Object.values(lastResults).filter((r) => r !== undefined);
-  const totalMinutes = Math.round(
-    results.reduce((sum, r) => sum + r.durationSeconds, 0) / 60,
-  );
+  const { summary, storageKind } = useAppState();
   return (
     <Screen>
       <View style={styles.header}>
@@ -20,17 +18,28 @@ export default function ProgressScreen() {
       </View>
 
       <View style={styles.statsRow}>
-        <SummaryTile value={String(results.length)} label="משחקים ששוחקו" />
-        <SummaryTile value={String(totalMinutes)} label="דקות אימון כולל" />
-        <SummaryTile value="—" label="דיוק ממוצע" />
+        <SummaryTile value={String(summary.totalSessions)} label="משחקים ששוחקו" />
+        <SummaryTile value={String(summary.totalMinutes)} label="דקות אימון כולל" />
+        <SummaryTile
+          value={
+            summary.averageAccuracyPercent !== null
+              ? `${summary.averageAccuracyPercent}%`
+              : '—'
+          }
+          label="דיוק ממוצע"
+        />
       </View>
 
       <View style={styles.section}>
         <SectionTitle title="פעילות לאורך זמן" />
         <EmptyState
           icon="stats-chart-outline"
-          title="עדיין אין נתונים לגרף"
-          message="המשחקים כבר שחיקים, אבל התוצאות נשמרות כרגע בזיכרון בלבד. גרפים והיסטוריה קבועה ייבנו אחרי שמירת הנתונים ב־SQLite בשלב 3."
+          title="גרפים בשלב 4"
+          message={
+            summary.totalSessions > 0
+              ? `ההיסטוריה נשמרת במכשיר (${summary.totalSessions} אימונים) — גרפי מגמה והשוואות ייבנו עליה בשלב 4.`
+              : 'אחרי האימון הראשון ההיסטוריה תישמר במכשיר, וגרפי המגמה ייבנו עליה בשלב 4.'
+          }
         />
       </View>
 
@@ -49,15 +58,56 @@ export default function ProgressScreen() {
               <View style={styles.gameBody}>
                 <Text style={styles.gameTitle}>{game.titleHe}</Text>
                 <Text style={styles.gameMeta}>
-                  {lastResults[game.id]
-                    ? `תוצאה אחרונה: ${lastResults[game.id]?.headlineHe} · ${lastResults[game.id]?.detailHe}`
-                    : 'טרם שוחק בהפעלה הנוכחית'}
+                  {summary.perGame[game.id].last
+                    ? `${summary.perGame[game.id].count} אימונים · שיא ${summary.perGame[game.id].bestScore} · אחרון: ${summary.perGame[game.id].last?.headlineHe} (${formatPlayedAtHe(summary.perGame[game.id].last?.playedAt ?? 0)})`
+                    : 'טרם שוחק'}
                 </Text>
               </View>
             </Card>
           ))}
         </View>
       </View>
+
+      <View style={styles.section}>
+        <SectionTitle title="היסטוריית אימונים" hint="האימונים האחרונים שנשמרו במכשיר" />
+        {summary.recent.length > 0 ? (
+          <View style={styles.list}>
+            {summary.recent.map((session) => {
+              const game = GAMES.find((g) => g.id === session.gameId);
+              if (!game) return null;
+              return (
+                <Card key={session.id} style={styles.gameRow}>
+                  <View style={[styles.gameIcon, { backgroundColor: `${game.accent}26` }]}>
+                    <Ionicons
+                      name={game.icon as keyof typeof Ionicons.glyphMap}
+                      size={22}
+                      color={game.accent}
+                    />
+                  </View>
+                  <View style={styles.gameBody}>
+                    <Text style={styles.gameTitle}>
+                      {game.titleHe} · {session.headlineHe}
+                    </Text>
+                    <Text style={styles.gameMeta}>
+                      {session.detailHe} · {formatPlayedAtHe(session.playedAt)}
+                    </Text>
+                  </View>
+                </Card>
+              );
+            })}
+          </View>
+        ) : (
+          <EmptyState
+            icon="list-outline"
+            title="עדיין אין אימונים"
+            message="כל משחק שתשלימו יישמר כאן ויישאר גם אחרי סגירת האפליקציה."
+          />
+        )}
+      </View>
+
+      {storageKind ? (
+        <Text style={styles.storageNote}>{STORAGE_KIND_LABEL_HE[storageKind]}</Text>
+      ) : null}
     </Screen>
   );
 }
@@ -92,4 +142,5 @@ const styles = StyleSheet.create({
   gameBody: { flex: 1, gap: 2 },
   gameTitle: { color: colors.text, fontSize: 16, fontWeight: '700', textAlign: 'right' },
   gameMeta: { color: colors.textMuted, fontSize: 13, textAlign: 'right' },
+  storageNote: { color: colors.textFaint, fontSize: 12, lineHeight: 18, textAlign: 'center' },
 });

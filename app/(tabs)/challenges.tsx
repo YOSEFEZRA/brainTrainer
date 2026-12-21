@@ -3,10 +3,12 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Card, Screen, SectionTitle } from '../../src/components/ui';
 import { colors, radius, spacing } from '../../src/constants/theme';
+import { useAppState } from '../../src/store/app-context';
 
 /**
  * Achievement definitions are real product data; none are earned yet, and
- * the screen says so. XP / streak / daily-goal mechanics land in Phase 5.
+ * the screen says so. Since Phase 3 the streak and daily goal reflect the
+ * stored sessions; XP and achievements land in Phase 5.
  */
 const ACHIEVEMENTS = [
   { icon: 'footsteps-outline', title: 'צעד ראשון', detail: 'השלימו את האימון הראשון' },
@@ -16,6 +18,7 @@ const ACHIEVEMENTS = [
 ] as const;
 
 export default function ChallengesScreen() {
+  const { summary } = useAppState();
   return (
     <Screen>
       <View style={styles.header}>
@@ -24,7 +27,7 @@ export default function ChallengesScreen() {
       </View>
 
       <View style={styles.statsRow}>
-        <SummaryTile icon="flame-outline" value="0" label="ימי רצף" />
+        <SummaryTile icon="flame-outline" value={String(summary.currentStreakDays)} label="ימי רצף" />
         <SummaryTile icon="star-outline" value="0" label="נקודות ניסיון" />
         <SummaryTile icon="medal-outline" value="0/4" label="הישגים" />
       </View>
@@ -35,13 +38,15 @@ export default function ChallengesScreen() {
             <Text style={styles.goalTitle}>היעד היומי</Text>
             <Text style={styles.goalHint}>אימון אחד היום</Text>
           </View>
-          <Text style={styles.goalValue}>0/1</Text>
+          <Text style={styles.goalValue}>{summary.playedToday ? '1/1' : '0/1'}</Text>
         </View>
         <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: '0%' }]} />
+          <View style={[styles.progressFill, { width: summary.playedToday ? '100%' : '0%' }]} />
         </View>
         <Text style={styles.note}>
-          מנגנון היעדים וההישגים יופעל בשלב 5, על בסיס האימונים שיישמרו במכשיר.
+          {summary.playedToday
+            ? 'היעד היומי הושלם מהאימונים השמורים במכשיר. הישגים ונקודות ניסיון יופעלו בשלב 5.'
+            : 'אימון אחד היום ישלים את היעד. הישגים ונקודות ניסיון יופעלו בשלב 5, על בסיס האימונים השמורים.'}
         </Text>
       </Card>
 

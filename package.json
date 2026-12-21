@@ -1,7 +1,7 @@
 {
   "name": "braintrainer",
   "version": "1.0.0",
-  "description": "BrainTrainer \u2014 personal cognitive training app (offline-first Android, Expo + React Native)",
+  "description": "BrainTrainer — personal cognitive training app (offline-first Android, Expo + React Native)",
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
@@ -21,6 +21,7 @@
     "expo-linking": "~58.0.17",
     "expo-router": "~58.1.1",
     "expo-splash-screen": "~58.0.15",
+    "expo-sqlite": "~58.0.19",
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",

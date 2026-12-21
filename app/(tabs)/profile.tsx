@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Card, PrimaryButton, Screen, SectionTitle } from '../../src/components/ui';
@@ -8,9 +8,15 @@ import { colors, radius, spacing } from '../../src/constants/theme';
 import { useAppState } from '../../src/store/app-context';
 
 export default function ProfileScreen() {
-  const { displayName, setDisplayName } = useAppState();
+  const { displayName, setDisplayName, summary, isReady } = useAppState();
   const [draft, setDraft] = useState(displayName);
   const [saved, setSaved] = useState(false);
+  const editedRef = useRef(false);
+
+  // The stored name loads asynchronously; reflect it until the user edits.
+  useEffect(() => {
+    if (isReady && !editedRef.current) setDraft(displayName);
+  }, [isReady, displayName]);
 
   const save = () => {
     setDisplayName(draft.trim());
@@ -29,7 +35,10 @@ export default function ProfileScreen() {
           <Text style={styles.avatarText}>{displayName.trim().charAt(0) || '?'}</Text>
         </View>
         <Text style={styles.profileName}>{displayName || 'אורח'}</Text>
-        <Text style={styles.profileMeta}>0 אימונים · 0 ימי רצף · 0 נקודות ניסיון</Text>
+        <Text style={styles.profileMeta}>
+          {summary.totalSessions} אימונים · {summary.currentStreakDays} ימי רצף · נקודות ניסיון
+          בשלב 5
+        </Text>
       </Card>
 
       <View style={styles.section}>
@@ -38,6 +47,7 @@ export default function ProfileScreen() {
           <TextInput
             value={draft}
             onChangeText={(text) => {
+              editedRef.current = true;
               setDraft(text);
               setSaved(false);
             }}
@@ -51,8 +61,7 @@ export default function ProfileScreen() {
           />
           <PrimaryButton label={saved ? 'נשמר ✓' : 'שמירה'} icon="save-outline" onPress={save} />
           <Text style={styles.note}>
-            כרגע השם נשמר בזיכרון האפליקציה בלבד וייעלם בסגירתה. שמירה קבועה במסד הנתונים
-            המקומי תתווסף בשלב 3.
+            השם נשמר במכשיר ויישאר גם אחרי סגירת האפליקציה.
           </Text>
         </Card>
       </View>

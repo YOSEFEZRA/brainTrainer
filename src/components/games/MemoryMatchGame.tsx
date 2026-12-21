@@ -99,6 +99,12 @@ export function MemoryMatchGame({
             detailHe: `${pairs} זוגות ב־${nextMoves} ניסיונות · ${formatDurationHe(seconds)}`,
             durationSeconds: seconds,
             playedAt: Date.now(),
+            metrics: {
+              pairs,
+              moves: nextMoves,
+              mistakes,
+              accuracyPercent: memoryAccuracy(pairs, nextMoves),
+            },
           });
         }
       }
