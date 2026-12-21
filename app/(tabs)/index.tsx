@@ -16,7 +16,7 @@ import { useAppState } from '../../src/store/app-context';
  * Before the initial load finishes the numbers are simply the empty state.
  */
 export default function HomeScreen() {
-  const { displayName, summary, storageKind, storageErrorHe } = useAppState();
+  const { displayName, summary, engagement, storageKind, storageErrorHe } = useAppState();
   const recommendation = recommendNextGame(GAMES, summary.playedGameIds);
   const recentResults = summary.recent.slice(0, 5);
   const playedToday = summary.playedToday;
@@ -46,19 +46,28 @@ export default function HomeScreen() {
         <View style={styles.goalRow}>
           <View>
             <Text style={styles.goalTitle}>היעד היומי</Text>
-            <Text style={styles.goalHint}>אימון אחד ביום שומר על הרצף</Text>
+            <Text style={styles.goalHint}>
+              {engagement.dailyGoal.target === 1
+                ? 'אימון אחד ביום שומר על הרצף'
+                : `${engagement.dailyGoal.target} אימונים ביום שומרים על הרצף`}
+            </Text>
           </View>
-          <Text style={styles.goalValue}>{playedToday ? '1/1' : '0/1'}</Text>
+          <Text style={styles.goalValue}>
+            {Math.min(engagement.dailyGoal.todayCount, engagement.dailyGoal.target)}/
+            {engagement.dailyGoal.target}
+          </Text>
         </View>
         <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: playedToday ? '100%' : '0%' }]} />
+          <View
+            style={[styles.progressFill, { width: `${engagement.dailyGoal.progressPercent}%` }]}
+          />
         </View>
         <Text style={styles.goalNote}>
-          {playedToday
-            ? summary.todayCount > 1
-              ? `היעד היומי הושלם — ${summary.todayCount} אימונים היום.`
-              : 'היעד היומי הושלם. כל הכבוד!'
-            : 'עדיין לא התאמנתם היום — האימון הראשון יופיע כאן.'}
+          {engagement.dailyGoal.completed
+            ? `היעד היומי הושלם — ${summary.todayCount} אימונים היום, ${engagement.dailyGoal.xpToday} נקודות ניסיון. רמה ${engagement.level.level} · ${engagement.totalXp} נקודות ניסיון בסך הכול.`
+            : playedToday
+              ? `עוד ${engagement.dailyGoal.remaining} אימונים להשלמת היעד היומי. רמה ${engagement.level.level} · ${engagement.totalXp} נקודות ניסיון בסך הכול.`
+              : 'עדיין לא התאמנתם היום — האימון הראשון יופיע כאן.'}
         </Text>
       </Card>
 

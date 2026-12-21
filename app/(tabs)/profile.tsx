@@ -8,7 +8,7 @@ import { colors, radius, spacing } from '../../src/constants/theme';
 import { useAppState } from '../../src/store/app-context';
 
 export default function ProfileScreen() {
-  const { displayName, setDisplayName, summary, isReady } = useAppState();
+  const { displayName, setDisplayName, summary, engagement, isReady } = useAppState();
   const [draft, setDraft] = useState(displayName);
   const [saved, setSaved] = useState(false);
   const editedRef = useRef(false);
@@ -36,8 +36,9 @@ export default function ProfileScreen() {
         </View>
         <Text style={styles.profileName}>{displayName || 'אורח'}</Text>
         <Text style={styles.profileMeta}>
-          {summary.totalSessions} אימונים · {summary.currentStreakDays} ימי רצף · נקודות ניסיון
-          בשלב 5
+          {summary.totalSessions} אימונים · {summary.currentStreakDays} ימי רצף · רמה{' '}
+          {engagement.level.level} · {engagement.totalXp} נקודות ניסיון ·{' '}
+          {engagement.unlockedCount}/{engagement.achievements.length} הישגים
         </Text>
       </Card>
 

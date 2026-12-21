@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radius, spacing } from '../../constants/theme';
+import { xpForSession } from '../../services/engagement';
 import {
   REACTION_ROUND_COUNT,
   randomDelayMs,
@@ -134,6 +135,7 @@ export function ReactionTestGame({
     return (
       <ResultCard
         score={stats.score}
+        xpEarned={xpForSession({ difficulty, metrics: { medianMs: stats.medianMs } })}
         stats={[
           { label: 'חציון', value: `${stats.medianMs} מ״ש` },
           { label: 'ממוצע', value: `${stats.meanMs} מ״ש` },

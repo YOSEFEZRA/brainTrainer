@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radius, spacing } from '../../constants/theme';
 import { Card, PrimaryButton } from '../ui';
+import { xpForSession } from '../../services/engagement';
 import { formatClock, formatDurationHe } from '../../services/format';
 import {
   SEQUENCE_QUESTION_COUNT,
@@ -119,6 +120,10 @@ export function NumberSequencesGame({
     return (
       <ResultCard
         score={score}
+        xpEarned={xpForSession({
+          difficulty,
+          metrics: { accuracyPercent: accuracy },
+        })}
         stats={[
           { label: 'תשובות נכונות', value: `${correctCount}/${questions.length}` },
           { label: 'דיוק', value: `${accuracy}%` },

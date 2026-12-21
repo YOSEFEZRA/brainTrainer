@@ -100,7 +100,7 @@ export default function SettingsScreen() {
         </Card>
       </View>
 
-      <Text style={styles.version}>BrainTrainer · גרסה 1.0.0 · שלב 3 — נתונים מקומיים</Text>
+      <Text style={styles.version}>BrainTrainer · גרסה 1.0.0 · שלב 5 — מעורבות</Text>
     </Screen>
   );
 }

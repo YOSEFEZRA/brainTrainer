@@ -85,11 +85,14 @@ export interface ResultStat {
 export function ResultCard({
   score,
   stats,
+  xpEarned,
   onReplay,
   onExit,
 }: {
   score: number;
   stats: ResultStat[];
+  /** XP this session earned (Phase 5), shown under the score when present. */
+  xpEarned?: number;
   onReplay: () => void;
   onExit: () => void;
 }) {
@@ -99,6 +102,9 @@ export function ResultCard({
       <Text style={styles.resultTitle}>סיימתם!</Text>
       <Text style={styles.scoreValue}>{score}</Text>
       <Text style={styles.scoreLabel}>נקודות</Text>
+      {xpEarned !== undefined ? (
+        <Text style={styles.xpEarned}>+{xpEarned} נקודות ניסיון</Text>
+      ) : null}
       <View style={styles.statsGrid}>
         {stats.map((stat) => (
           <View key={stat.label} style={styles.statBox}>
@@ -168,6 +174,7 @@ const styles = StyleSheet.create({
   resultTitle: { color: colors.text, fontSize: 26, fontWeight: '800', textAlign: 'center' },
   scoreValue: { color: colors.accent, fontSize: 52, fontWeight: '800', textAlign: 'center' },
   scoreLabel: { color: colors.textMuted, fontSize: 14, fontWeight: '600', marginTop: -6 },
+  xpEarned: { color: colors.highlight, fontSize: 15, fontWeight: '800', textAlign: 'center' },
   statsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',

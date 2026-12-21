@@ -181,6 +181,8 @@ export async function listSessions(db: SqlDriver): Promise<GameSession[]> {
 export const SETTING_KEYS = {
   displayName: 'displayName',
   soundEnabled: 'soundEnabled',
+  /** Phase 5: daily-goal target, sessions per day ("1" | "2" | "3"). */
+  dailyGoalTarget: 'dailyGoalTarget',
 } as const;
 
 export async function getAllSettings(db: SqlDriver): Promise<Record<string, string>> {

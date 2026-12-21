@@ -10,6 +10,11 @@ import {
 } from 'react';
 
 import { SETTING_KEYS } from '../services/database';
+import {
+  parseDailyGoalTarget,
+  summarizeEngagement,
+  type EngagementSummary,
+} from '../services/engagement';
 import { summarizeSessions, type SessionsSummary } from '../services/sessions';
 import { openStorage, type StorageBackend, type StorageKind } from '../services/storage';
 import type { GameId, GameResult, GameSession } from '../types/game';
@@ -32,6 +37,11 @@ interface AppState {
   setDisplayName: (name: string) => void;
   soundEnabled: boolean;
   setSoundEnabled: (enabled: boolean) => void;
+  /** Daily-goal target in sessions per day (1/2/3), persisted as a setting. */
+  dailyGoalTarget: number;
+  setDailyGoalTarget: (target: number) => void;
+  /** XP/level/achievements/goal/streaks derived from `sessions` (Phase 5). */
+  engagement: EngagementSummary;
   /** All stored sessions, newest first. */
   sessions: GameSession[];
   /** Derived totals/streak/per-game stats over `sessions`. */
@@ -50,6 +60,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [storageErrorHe, setStorageErrorHe] = useState<string | null>(null);
   const [displayName, setDisplayNameState] = useState('');
   const [soundEnabled, setSoundEnabledState] = useState(true);
+  const [dailyGoalTarget, setDailyGoalTargetState] = useState(1);
   const [sessions, setSessions] = useState<GameSession[]>([]);
   const backendRef = useRef<StorageBackend | null>(null);
   // Writes that happen before the initial load finishes are queued and
@@ -79,6 +90,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (settings[SETTING_KEYS.soundEnabled] !== undefined) {
         setSoundEnabledState(settings[SETTING_KEYS.soundEnabled] === '1');
       }
+      setDailyGoalTargetState(parseDailyGoalTarget(settings[SETTING_KEYS.dailyGoalTarget]));
       setIsReady(true);
       const pending = pendingRef.current;
       pendingRef.current = [];
@@ -120,6 +132,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [persist],
   );
 
+  const setDailyGoalTarget = useCallback(
+    (target: number) => {
+      const parsed = parseDailyGoalTarget(String(target));
+      setDailyGoalTargetState(parsed);
+      persist((backend) => backend.saveSetting(SETTING_KEYS.dailyGoalTarget, String(parsed)));
+    },
+    [persist],
+  );
+
   const recordResult = useCallback(
     (result: GameResult) => {
       // Show it immediately with a temporary negative id; the stored row
@@ -137,6 +158,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const summary = useMemo(() => summarizeSessions(sessions, Date.now(), 10), [sessions]);
+  const engagement = useMemo(
+    () => summarizeEngagement(sessions, dailyGoalTarget, Date.now()),
+    [sessions, dailyGoalTarget],
+  );
 
   const value = useMemo<AppState>(
     () => ({
@@ -148,6 +173,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setDisplayName,
       soundEnabled,
       setSoundEnabled,
+      dailyGoalTarget,
+      setDailyGoalTarget,
+      engagement,
       sessions,
       summary,
       lastResults: summary.lastResults,
@@ -162,6 +190,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setDisplayName,
       soundEnabled,
       setSoundEnabled,
+      dailyGoalTarget,
+      setDailyGoalTarget,
+      engagement,
       sessions,
       summary,
       recordResult,

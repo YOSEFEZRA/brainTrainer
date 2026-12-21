@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radius, spacing } from '../../constants/theme';
+import { xpForSession } from '../../services/engagement';
 import { formatClock, formatDurationHe } from '../../services/format';
 import {
   MEMORY_COLUMNS,
@@ -134,6 +135,10 @@ export function MemoryMatchGame({
     return (
       <ResultCard
         score={score}
+        xpEarned={xpForSession({
+          difficulty,
+          metrics: { accuracyPercent: memoryAccuracy(pairs, moves) },
+        })}
         stats={[
           { label: 'זמן', value: formatClock(elapsed) },
           { label: 'ניסיונות', value: String(moves) },
