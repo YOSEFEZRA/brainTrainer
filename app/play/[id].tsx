@@ -4,6 +4,7 @@ import { GameScreen } from '../../src/components/games/GameShell';
 import { MemoryMatchGame } from '../../src/components/games/MemoryMatchGame';
 import { NumberSequencesGame } from '../../src/components/games/NumberSequencesGame';
 import { ReactionTestGame } from '../../src/components/games/ReactionTestGame';
+import { StroopGame } from '../../src/components/games/StroopGame';
 import { EmptyState, Screen } from '../../src/components/ui';
 import { getGameById } from '../../src/constants/games';
 import { useAppState } from '../../src/store/app-context';
@@ -44,6 +45,7 @@ export default function PlayScreen() {
       {game.id === 'memory-match' ? <MemoryMatchGame {...shared} /> : null}
       {game.id === 'reaction-test' ? <ReactionTestGame {...shared} /> : null}
       {game.id === 'number-sequences' ? <NumberSequencesGame {...shared} /> : null}
+      {game.id === 'stroop' ? <StroopGame {...shared} /> : null}
     </GameScreen>
   );
 }

@@ -6,7 +6,7 @@ import { colors, radius, spacing } from '../../constants/theme';
 import type { GameDefinition } from '../../types/game';
 import { Card, PrimaryButton, Screen } from '../ui';
 
-/** Shared chrome for the three Phase 2 games: header, ready and result states. */
+/** Shared chrome for the games: header, ready and result states. */
 
 export function GameScreen({
   game,

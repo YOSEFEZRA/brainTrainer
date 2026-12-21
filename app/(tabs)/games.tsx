@@ -17,7 +17,7 @@ export default function GamesScreen() {
     <Screen>
       <View style={styles.header}>
         <Text style={styles.title}>ספריית המשחקים</Text>
-        <Text style={styles.subtitle}>שלושה משחקי אימון קוגניטיבי — לפי קטגוריה</Text>
+        <Text style={styles.subtitle}>ארבעה משחקי אימון קוגניטיבי — לפי קטגוריה</Text>
       </View>
 
       <View style={styles.chips}>
@@ -46,7 +46,7 @@ export default function GamesScreen() {
       )}
 
       <Text style={styles.note}>
-        כל שלושת המשחקים שחיקים, וכל תוצאה נשמרת במכשיר.
+        כל ארבעת המשחקים שחיקים, וכל תוצאה נשמרת במכשיר.
       </Text>
     </Screen>
   );

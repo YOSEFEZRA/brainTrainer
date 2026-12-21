@@ -8,8 +8,9 @@ const standardDifficulties = (easy: string, medium: string, hard: string) => [
 ];
 
 /**
- * The games catalog: metadata for the three playable MVP games (Phase 2).
- * Mechanics live in src/services/*-game.ts and src/components/games/.
+ * The games catalog: metadata for the playable games (three MVP games from
+ * Phase 2, Stroop from Phase 6). Mechanics live in src/services/*-game.ts
+ * and src/components/games/.
  */
 export const GAMES: GameDefinition[] = [
   {
@@ -75,6 +76,32 @@ export const GAMES: GameDefinition[] = [
     difficulties: standardDifficulties('דפוסים בסיסיים', 'דפוסים משולבים', 'דפוסים מורכבים'),
     availableInPhase: 2,
   },
+  {
+    id: 'stroop',
+    titleHe: 'צבע מול מילה',
+    titleEn: 'Stroop',
+    category: 'attention',
+    categoryLabelHe: 'קשב ובקרה',
+    taglineHe: 'לחצו על צבע הדיו, לא על המילה',
+    descriptionHe:
+      'המילה "אדום" כתובה בכחול — על מה לוחצים? על הכחול. משחק Stroop קלאסי לאימון קשב ובקרה: מתעלמים ממשמעות המילה ובוחרים את צבע הדיו, מהר ככל האפשר, במשך 30 שניות.',
+    instructionsHe: [
+      'בכל ניסיון מופיעה מילה של צבע, כתובה בצבע דיו כלשהו.',
+      'לחצו על הכפתור של צבע הדיו — לא על הצבע שהמילה אומרת.',
+      'לפעמים המילה והדיו תואמים, ולפעמים הם מבלבלים בכוונה.',
+      'יש 30 שניות: תשובה נכונה שווה 100 נקודות, ורצף נכונות מוסיף בונוס.',
+      'שימו לב: הכפתורים מסומנים בשם הצבע, אבל המשחק דורש הבחנה בין צבעים ואינו מתאים לכל לקות ראיית צבעים.',
+    ],
+    estimatedMinutes: 1,
+    accent: '#FF8A3D',
+    icon: 'color-palette-outline',
+    difficulties: standardDifficulties(
+      '4 צבעים · חצי מבלבלים',
+      '4 צבעים · רוב מבלבלים',
+      '6 צבעים · כמעט הכול מבלבל',
+    ),
+    availableInPhase: 6,
+  },
 ];
 
 export const CATEGORY_FILTERS: { id: GameCategory | 'all'; labelHe: string }[] = [
@@ -82,6 +109,7 @@ export const CATEGORY_FILTERS: { id: GameCategory | 'all'; labelHe: string }[] =
   { id: 'memory', labelHe: 'זיכרון' },
   { id: 'reaction', labelHe: 'מהירות תגובה' },
   { id: 'logic-math', labelHe: 'לוגיקה ומתמטיקה' },
+  { id: 'attention', labelHe: 'קשב ובקרה' },
 ];
 
 export function getGameById(id: string | undefined): GameDefinition | undefined {
