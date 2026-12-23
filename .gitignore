@@ -43,6 +43,7 @@ yarn-error.*
 # Generated icon/splash PNGs — source of truth is assets/source/*.svg,
 # regenerate with: npm run generate-assets (EAS does this automatically)
 assets/*.png
+public/icons/*.png
 
 # Local verification screenshots
 docs/screenshots/*.png

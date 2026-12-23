@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 
+import { createBackupJson, parseBackupJson } from '../services/backup';
 import { SETTING_KEYS } from '../services/database';
 import {
   parseDailyGoalTarget,
@@ -49,6 +50,13 @@ interface AppState {
   /** Latest finished session per game. */
   lastResults: Partial<Record<GameId, GameSession>>;
   recordResult: (result: GameResult) => void;
+  /** Serialize all sessions+settings as a backup JSON string (Phase 7). */
+  exportBackup: () => string;
+  /**
+   * Restore a backup JSON, replacing current data. Resolves to the number
+   * of sessions restored; rejects when the file is not a valid backup.
+   */
+  importBackup: (json: string) => Promise<number>;
 }
 
 const AppContext = createContext<AppState | null>(null);
@@ -157,6 +165,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [persist],
   );
 
+  const exportBackup = useCallback(() => {
+    const settings: Record<string, string> = {
+      [SETTING_KEYS.displayName]: displayName,
+      [SETTING_KEYS.soundEnabled]: soundEnabled ? '1' : '0',
+      [SETTING_KEYS.dailyGoalTarget]: String(dailyGoalTarget),
+    };
+    return createBackupJson(
+      { sessions: sessions.filter((session) => session.id > 0), settings },
+      Date.now(),
+    );
+  }, [sessions, displayName, soundEnabled, dailyGoalTarget]);
+
+  const importBackup = useCallback(async (json: string) => {
+    const backup = parseBackupJson(json);
+    if (!backup) throw new Error('not-a-backup');
+    const backend = backendRef.current;
+    if (!backend) throw new Error('storage-not-ready');
+    const stored = await backend.replaceAll(backup.sessions, backup.settings);
+    setSessions(stored);
+    if (backup.settings[SETTING_KEYS.displayName] !== undefined) {
+      setDisplayNameState(backup.settings[SETTING_KEYS.displayName]);
+    }
+    if (backup.settings[SETTING_KEYS.soundEnabled] !== undefined) {
+      setSoundEnabledState(backup.settings[SETTING_KEYS.soundEnabled] === '1');
+    }
+    setDailyGoalTargetState(parseDailyGoalTarget(backup.settings[SETTING_KEYS.dailyGoalTarget]));
+    return stored.length;
+  }, []);
+
   const summary = useMemo(() => summarizeSessions(sessions, Date.now(), 10), [sessions]);
   const engagement = useMemo(
     () => summarizeEngagement(sessions, dailyGoalTarget, Date.now()),
@@ -180,6 +217,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       summary,
       lastResults: summary.lastResults,
       recordResult,
+      exportBackup,
+      importBackup,
     }),
     [
       isReady,
@@ -196,6 +235,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       sessions,
       summary,
       recordResult,
+      exportBackup,
+      importBackup,
     ],
   );
 

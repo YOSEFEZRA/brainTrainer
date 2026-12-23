@@ -26,11 +26,13 @@ export interface StorageBackend {
   loadSettings(): Promise<Record<string, string>>;
   insertSession(result: GameResult): Promise<GameSession>;
   saveSetting(key: string, value: string): Promise<void>;
+  /** Replace all sessions+settings (backup restore). Returns stored sessions. */
+  replaceAll(sessions: GameSession[], settings: Record<string, string>): Promise<GameSession[]>;
 }
 
 export const STORAGE_KIND_LABEL_HE: Record<StorageKind, string> = {
   sqlite: 'נשמר במכשיר (SQLite)',
-  'web-local': 'תצוגת Web — נשמר בדפדפן (localStorage); באנדרואיד נשמר ב־SQLite',
+  'web-local': 'נשמר במכשיר בדפדפן (localStorage) — ניקוי נתוני דפדפן ימחק אותו, לכן כדאי לגבות',
   memory: 'אחסון קבוע לא זמין כרגע — הנתונים נשמרים בזיכרון בלבד בהפעלה זו',
 };
 
@@ -54,6 +56,12 @@ function memoryBackend(seed?: WebStoreData): StorageBackend {
     },
     saveSetting: async (key, value) => {
       data.settings[key] = value;
+    },
+    replaceAll: async (sessions, settings) => {
+      data.sessions = [...sessions];
+      data.settings = { ...settings };
+      data.nextId = sessions.reduce((max, session) => Math.max(max, session.id), 0) + 1;
+      return [...data.sessions];
     },
   };
 }
@@ -84,6 +92,15 @@ function webLocalBackend(): StorageBackend {
       const data = read();
       data.settings[key] = value;
       write(data);
+    },
+    replaceAll: async (sessions, settings) => {
+      write({
+        version: 1,
+        nextId: sessions.reduce((max, session) => Math.max(max, session.id), 0) + 1,
+        sessions: [...sessions],
+        settings: { ...settings },
+      });
+      return read().sessions;
     },
   };
 }

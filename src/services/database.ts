@@ -201,3 +201,32 @@ export async function setSetting(db: SqlDriver, key: string, value: string): Pro
     [key, value],
   );
 }
+
+/**
+ * Replace all sessions and settings with a restored backup, atomically.
+ * Sessions get fresh row ids (the backup ids are not preserved in SQLite);
+ * played_at and every other field are kept as-is.
+ */
+export async function replaceAllData(
+  db: SqlDriver,
+  sessions: readonly GameSession[],
+  settings: Record<string, string>,
+): Promise<GameSession[]> {
+  await db.execAsync('BEGIN');
+  try {
+    await db.execAsync('DELETE FROM sessions');
+    await db.execAsync('DELETE FROM settings');
+    const stored: GameSession[] = [];
+    for (const session of sessions) {
+      stored.push(await insertSession(db, session));
+    }
+    for (const [key, value] of Object.entries(settings)) {
+      await setSetting(db, key, value);
+    }
+    await db.execAsync('COMMIT');
+    return stored.sort((a, b) => b.playedAt - a.playedAt || b.id - a.id);
+  } catch (error) {
+    await db.execAsync('ROLLBACK').catch(() => undefined);
+    throw error;
+  }
+}

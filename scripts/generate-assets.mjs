@@ -29,6 +29,13 @@ const ASSETS = [
   ['assets/source/android-icon-monochrome.svg', 'assets/android-icon-monochrome.png', 1024],
   ['assets/source/splash-icon.svg', 'assets/splash-icon.png', 1024],
   ['assets/source/icon.svg', 'assets/favicon.png', 64],
+  // Phase 7 (PWA): icons referenced by public/manifest.webmanifest.
+  // The artwork sits inside the maskable safe zone, so the same source
+  // serves as the maskable icon.
+  ['assets/source/icon.svg', 'public/icons/icon-192.png', 192],
+  ['assets/source/icon.svg', 'public/icons/icon-512.png', 512],
+  ['assets/source/icon.svg', 'public/icons/icon-maskable-512.png', 512],
+  ['assets/source/icon.svg', 'public/icons/apple-touch-icon.png', 180],
 ];
 
 for (const [source, output, width] of ASSETS) {

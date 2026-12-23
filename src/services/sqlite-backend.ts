@@ -2,6 +2,7 @@ import {
   getAllSettings,
   insertSession,
   listSessions,
+  replaceAllData,
   runMigrations,
   setSetting,
   SCHEMA_VERSION,
@@ -32,5 +33,6 @@ export async function openSqliteBackend(): Promise<StorageBackend> {
     loadSettings: () => getAllSettings(db),
     insertSession: (result) => insertSession(db, result),
     saveSetting: (key, value) => setSetting(db, key, value),
+    replaceAll: (sessions, settings) => replaceAllData(db, sessions, settings),
   };
 }

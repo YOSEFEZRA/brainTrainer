@@ -1,15 +1,55 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Platform, Pressable, Share, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { Card, Chip, Screen, SectionTitle } from '../src/components/ui';
 import { colors, spacing } from '../src/constants/theme';
 import { supportedLocales } from '../src/i18n';
+import { backupFileName } from '../src/services/backup';
+import { usePwaInstall } from '../src/services/pwa';
 import { STORAGE_KIND_LABEL_HE } from '../src/services/storage';
 import { useAppState } from '../src/store/app-context';
 
 export default function SettingsScreen() {
-  const { soundEnabled, setSoundEnabled, storageKind, schemaVersion, summary } = useAppState();
+  const { soundEnabled, setSoundEnabled, storageKind, schemaVersion, summary, exportBackup, importBackup } =
+    useAppState();
+  const pwa = usePwaInstall();
+  const [backupMessage, setBackupMessage] = useState<string | null>(null);
+
+  const onExportBackup = async () => {
+    const json = exportBackup();
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = backupFileName(Date.now());
+      link.click();
+      URL.revokeObjectURL(url);
+      setBackupMessage('קובץ הגיבוי הורד. שמור אותו במקום בטוח.');
+    } else {
+      await Share.share({ title: 'גיבוי BrainTrainer', message: json }).catch(() => undefined);
+    }
+  };
+
+  const onImportBackup = () => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/json,.json';
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        const count = await importBackup(await file.text());
+        setBackupMessage(`הגיבוי שוחזר: ${count} אימונים. הנתונים הקודמים הוחלפו.`);
+      } catch {
+        setBackupMessage('הקובץ אינו גיבוי תקין של BrainTrainer — שום דבר לא שונה.');
+      }
+    };
+    input.click();
+  };
 
   return (
     <Screen>
@@ -95,12 +135,54 @@ export default function SettingsScreen() {
             {storageKind === 'sqlite' && schemaVersion
               ? ` · גרסת סכמה ${schemaVersion}`
               : ''}
-            . גיבוי ושחזור יתווספו בשלב 7.
+            .
           </Text>
+          <View style={styles.chips}>
+            <Chip label="ייצוא גיבוי (JSON)" selected onPress={onExportBackup} />
+            {Platform.OS === 'web' ? (
+              <Chip label="שחזור מגיבוי" onPress={onImportBackup} />
+            ) : null}
+          </View>
+          <Text style={styles.note}>
+            שחזור מחליף את כל הנתונים הנוכחיים בנתוני הקובץ. בגרסת הדפדפן הנתונים נשמרים
+            ב־localStorage, וניקוי נתוני דפדפן ימחק אותם — מומלץ לייצא גיבוי מדי פעם.
+          </Text>
+          {backupMessage ? <Text style={styles.note}>{backupMessage}</Text> : null}
         </Card>
       </View>
 
-      <Text style={styles.version}>BrainTrainer · גרסה 1.0.0 · שלב 6 — Stroop</Text>
+      {pwa.isWeb ? (
+        <View style={styles.section}>
+          <SectionTitle title="התקנה על הטלפון" />
+          <Card style={styles.card}>
+            {pwa.installed ? (
+              <Text style={styles.note}>האפליקציה כבר מותקנת ורצה ממסך הבית. 🎉</Text>
+            ) : pwa.canInstall ? (
+              <>
+                <Text style={styles.note}>
+                  אפשר להתקין את BrainTrainer על מסך הבית, עם אייקון ועבודה אופליין.
+                </Text>
+                <View style={styles.chips}>
+                  <Chip
+                    label="התקן את האפליקציה"
+                    selected
+                    onPress={() => void pwa.promptInstall()}
+                  />
+                </View>
+              </>
+            ) : (
+              <Text style={styles.note}>
+                כדי להתקין: פתח את תפריט הדפדפן (⋮) ובחר «הוסף למסך הבית» / «התקן אפליקציה».
+                התקנה מלאה עם עבודה אופליין דורשת כתובת HTTPS (או localhost); מכתובת רשת
+                מקומית רגילה (http) זה ייצור קיצור דרך, והאפליקציה תעבוד כשהמחשב דולק ומחובר
+                לאותו Wi-Fi.
+              </Text>
+            )}
+          </Card>
+        </View>
+      ) : null}
+
+      <Text style={styles.version}>BrainTrainer · גרסה 1.0.0 · שלב 7 — PWA</Text>
     </Screen>
   );
 }
