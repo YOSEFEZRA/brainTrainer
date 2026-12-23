@@ -28,7 +28,8 @@ export const XP_DIFFICULTY_BONUS: Record<DifficultyId, number> = {
 
 /**
  * Performance bonus from the session's own metrics: accuracy for
- * memory/sequences, median reaction time for the reaction test. Sessions
+ * memory/sequences/stroop, attempts for Code Breaker, median reaction
+ * time for the reaction test. Sessions
  * without usable metrics earn no bonus — never a guessed one.
  */
 export function xpPerformanceBonus(metrics: Record<string, number> | undefined): number {
@@ -37,6 +38,13 @@ export function xpPerformanceBonus(metrics: Record<string, number> | undefined):
     if (accuracy >= 90) return 15;
     if (accuracy >= 75) return 10;
     if (accuracy >= 50) return 5;
+    return 0;
+  }
+  const codeAttempts = metrics?.codeAttempts;
+  if (typeof codeAttempts === 'number' && Number.isFinite(codeAttempts) && codeAttempts > 0) {
+    if (codeAttempts <= 3) return 15;
+    if (codeAttempts <= 5) return 10;
+    if (codeAttempts <= 7) return 5;
     return 0;
   }
   const medianMs = metrics?.medianMs;
@@ -263,8 +271,8 @@ const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     id: 'explorer',
     icon: 'compass-outline',
     titleHe: 'חוקרים',
-    detailHe: 'שחקו בכל ארבעת המשחקים',
-    target: 4,
+    detailHe: 'שחקו בכל חמשת המשחקים',
+    target: 5,
     measure: (sessions) => new Set(sessions.map((session) => session.gameId)).size,
   },
   {

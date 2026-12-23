@@ -9,7 +9,8 @@ const standardDifficulties = (easy: string, medium: string, hard: string) => [
 
 /**
  * The games catalog: metadata for the playable games (three MVP games from
- * Phase 2, Stroop from Phase 6). Mechanics live in src/services/*-game.ts
+ * Phase 2, Stroop from Phase 6, Code Breaker from Phase 9). Mechanics live
+ * in src/services/*-game.ts
  * and src/components/games/.
  */
 export const GAMES: GameDefinition[] = [
@@ -102,7 +103,31 @@ export const GAMES: GameDefinition[] = [
     ),
     availableInPhase: 6,
   },
+  {
+    id: 'code-breaker',
+    titleHe: 'מפצח הקוד',
+    titleEn: 'Code Breaker',
+    category: 'logic-math',
+    categoryLabelHe: 'חשיבה לוגית ומתמטית',
+    taglineHe: 'פצחו את הקוד הסודי בכמה שפחות ניסיונות',
+    descriptionHe:
+      'המחשב מסתיר קוד של 4 ספרות שונות (0–9, גם אפס בהתחלה). בכל ניסיון בוחרים 4 ספרות שונות ומקבלים צבע לכל ספרה: ירוק — נכונה ובמקום הנכון, צהוב — נמצאת בקוד אבל במקום אחר, אדום — לא בקוד. בעזרת הרמזים מצמצמים אפשרויות עד לפריצה, בכמה שפחות ניסיונות.',
+    instructionsHe: [
+      'בחרו 4 ספרות שונות מהמקלדת — הסדר חשוב, ואפס יכול להיות ראשון.',
+      'לחצו "נסו לפרוץ" וקבלו צבע לכל ספרה: ירוק = נכונה ובמקום, צהוב = בקוד במקום אחר, אדום = לא בקוד.',
+      'השתמשו ברמזים מההיסטוריה כדי לצמצם אפשרויות בכל ניסיון.',
+      'מנצחים כשכל ארבע הספרות ירוקות. פחות ניסיונות ופחות זמן = יותר נקודות.',
+    ],
+    estimatedMinutes: 3,
+    accent: '#2BFF88',
+    icon: 'key-outline',
+    // Single mode by design (the spec has no difficulty tiers): one option,
+    // so no fake easy/hard choice and no free difficulty XP.
+    difficulties: [{ id: 'easy' as const, labelHe: 'רגיל', detailHe: 'קוד סודי בן 4 ספרות שונות' }],
+    availableInPhase: 9,
+  },
 ];
+
 
 export const CATEGORY_FILTERS: { id: GameCategory | 'all'; labelHe: string }[] = [
   { id: 'all', labelHe: 'הכל' },
