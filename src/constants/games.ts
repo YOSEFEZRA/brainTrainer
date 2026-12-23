@@ -9,7 +9,8 @@ const standardDifficulties = (easy: string, medium: string, hard: string) => [
 
 /**
  * The games catalog: metadata for the playable games (three MVP games from
- * Phase 2, Stroop from Phase 6, Code Breaker from Phase 9). Mechanics live
+ * Phase 2, Stroop from Phase 6, Code Breaker from Phase 9, Reaction
+ * Trainer from Phase 10). Mechanics live
  * in src/services/*-game.ts
  * and src/components/games/.
  */
@@ -126,8 +127,34 @@ export const GAMES: GameDefinition[] = [
     difficulties: [{ id: 'easy' as const, labelHe: 'רגיל', detailHe: 'קוד סודי בן 4 ספרות שונות' }],
     availableInPhase: 9,
   },
+  {
+    id: 'reaction-trainer',
+    titleHe: 'מאמן התגובה',
+    titleEn: 'Reaction Trainer',
+    category: 'reaction',
+    categoryLabelHe: 'מהירות תגובה',
+    taglineHe: 'צודו את המטרה הדולקת לפני שתכבה',
+    descriptionHe:
+      'שש־עשרה מטרות עגולות על רקע כחול עמוק, ורק אחת נדלקת באדום ניאון בכל פעם. לוחצים עליה מהר ככל האפשר לפני שהטבעת נסגרת — 16 מטרות בסך הכול. בניגוד למבחן התגובה, שמודד גירוי אחד, כאן מאמנים חיפוש חזותי ותגובה מהירה שוב ושוב.',
+    instructionsHe: [
+      'בכל רגע דולקת מטרה אחת בלבד באדום ניאון, עם טבעת שנסגרת סביבה.',
+      'לחצו על המטרה הדולקת לפני שהזמן נגמר — אחרת זו החמצה והמטרה הבאה נדלקת.',
+      'לחיצה על מטרה כהה היא לחיצה שגויה: היא נספרת, אבל לא מקדמת את המשחק.',
+      'יש 16 מטרות בסך הכול. בסיום תראו זמן תגובה ממוצע, המהיר ביותר, פגיעות, החמצות ודיוק.',
+    ],
+    estimatedMinutes: 1,
+    accent: '#FF3B30',
+    icon: 'locate-outline',
+    // The spec has no difficulty tiers; the existing pattern maps to the
+    // reaction window (harder = target stays lit for less time).
+    difficulties: standardDifficulties(
+      'מטרה דולקת 2.5 שניות',
+      'מטרה דולקת 1.8 שניות',
+      'מטרה דולקת 1.2 שניות',
+    ),
+    availableInPhase: 10,
+  },
 ];
-
 
 export const CATEGORY_FILTERS: { id: GameCategory | 'all'; labelHe: string }[] = [
   { id: 'all', labelHe: 'הכל' },

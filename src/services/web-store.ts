@@ -17,7 +17,7 @@ export function emptyWebStore(): WebStoreData {
   return { version: 1, nextId: 1, sessions: [], settings: {} };
 }
 
-const GAME_IDS: readonly string[] = ['memory-match', 'reaction-test', 'number-sequences', 'stroop', 'code-breaker'];
+const GAME_IDS: readonly string[] = ['memory-match', 'reaction-test', 'number-sequences', 'stroop', 'code-breaker', 'reaction-trainer'];
 const DIFFICULTY_IDS: readonly string[] = ['easy', 'medium', 'hard'];
 
 function parseSession(value: unknown): GameSession | null {

@@ -271,8 +271,8 @@ const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     id: 'explorer',
     icon: 'compass-outline',
     titleHe: 'חוקרים',
-    detailHe: 'שחקו בכל חמשת המשחקים',
-    target: 5,
+    detailHe: 'שחקו בכל ששת המשחקים',
+    target: 6,
     measure: (sessions) => new Set(sessions.map((session) => session.gameId)).size,
   },
   {

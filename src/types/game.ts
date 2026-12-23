@@ -1,4 +1,10 @@
-export type GameId = 'memory-match' | 'reaction-test' | 'number-sequences' | 'stroop' | 'code-breaker';
+export type GameId =
+  | 'memory-match'
+  | 'reaction-test'
+  | 'number-sequences'
+  | 'stroop'
+  | 'code-breaker'
+  | 'reaction-trainer';
 
 export type GameCategory = 'memory' | 'reaction' | 'logic-math' | 'attention';
 
@@ -24,7 +30,7 @@ export interface GameDefinition {
   /** Ionicons glyph name, kept as a plain string so catalog data stays UI-light. */
   icon: string;
   difficulties: DifficultyOption[];
-  /** Phase in which the playable game lands. MVP games: Phase 2; Stroop: Phase 6; Code Breaker: Phase 9. */
+  /** Phase in which the playable game lands. MVP: Phase 2; Stroop: 6; Code Breaker: 9; Reaction Trainer: 10. */
   availableInPhase: number;
 }
 
@@ -50,7 +56,9 @@ export interface GameResult {
    * sequences { questions, correct, accuracyPercent },
    * stroop { trials, correct, accuracyPercent, medianMs, bestStreak,
    * incongruentTrials, incongruentAccuracyPercent },
-   * code-breaker { attempts, codeAttempts, solveSeconds }.
+   * code-breaker { attempts, codeAttempts, solveSeconds },
+   * reaction-trainer { activations, hits, timeouts, wrongClicks,
+   * accuracyPercent, averageMs, fastestMs }.
    */
   metrics?: Record<string, number>;
 }

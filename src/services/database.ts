@@ -104,7 +104,7 @@ export interface SessionRow {
   metrics_json: string | null;
 }
 
-const GAME_IDS: readonly string[] = ['memory-match', 'reaction-test', 'number-sequences', 'stroop', 'code-breaker'];
+const GAME_IDS: readonly string[] = ['memory-match', 'reaction-test', 'number-sequences', 'stroop', 'code-breaker', 'reaction-trainer'];
 const DIFFICULTY_IDS: readonly string[] = ['easy', 'medium', 'hard'];
 
 /** Keep only finite numeric metrics; anything else is dropped, never fatal. */

@@ -7,15 +7,22 @@ import { GAMES } from '../src/constants/games.ts';
 import { filterGames } from '../src/services/catalog.ts';
 import { recommendNextGame } from '../src/services/recommendation.ts';
 
-test('catalog contains the MVP games plus Stroop (Phase 6) and Code Breaker (Phase 9)', () => {
+test('catalog contains MVP + Stroop (6) + Code Breaker (9) + Reaction Trainer (10)', () => {
   assert.deepEqual(
     GAMES.map((g) => g.id),
-    ['memory-match', 'reaction-test', 'number-sequences', 'stroop', 'code-breaker'],
+    [
+      'memory-match',
+      'reaction-test',
+      'number-sequences',
+      'stroop',
+      'code-breaker',
+      'reaction-trainer',
+    ],
   );
 });
 
 test('filterGames returns everything for "all"', () => {
-  assert.equal(filterGames(GAMES, 'all').length, 5);
+  assert.equal(filterGames(GAMES, 'all').length, 6);
 });
 
 test('filterGames filters by category', () => {
@@ -25,7 +32,7 @@ test('filterGames filters by category', () => {
   );
   assert.deepEqual(
     filterGames(GAMES, 'reaction').map((g) => g.id),
-    ['reaction-test'],
+    ['reaction-test', 'reaction-trainer'],
   );
   assert.deepEqual(
     filterGames(GAMES, 'logic-math').map((g) => g.id),
@@ -51,7 +58,14 @@ test('recommendation skips already-played games', () => {
 test('recommendation falls back to the first game when all were played', () => {
   const rec = recommendNextGame(
     GAMES,
-    new Set(['memory-match', 'reaction-test', 'number-sequences', 'stroop', 'code-breaker']),
+    new Set([
+        'memory-match',
+        'reaction-test',
+        'number-sequences',
+        'stroop',
+        'code-breaker',
+        'reaction-trainer',
+      ]),
   );
   assert.equal(rec.game.id, 'memory-match');
 });

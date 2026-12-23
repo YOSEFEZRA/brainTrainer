@@ -39,7 +39,7 @@ export interface SessionsSummary {
   recent: GameSession[];
 }
 
-const GAME_IDS: GameId[] = ['memory-match', 'reaction-test', 'number-sequences', 'stroop', 'code-breaker'];
+const GAME_IDS: GameId[] = ['memory-match', 'reaction-test', 'number-sequences', 'stroop', 'code-breaker', 'reaction-trainer'];
 
 /** Local calendar-day key, e.g. "2026-12-21". */
 export function dayKey(timestamp: number): string {

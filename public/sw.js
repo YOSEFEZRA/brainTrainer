@@ -16,7 +16,7 @@
  * be added to the home screen as a shortcut, but offline caching and the
  * install prompt need HTTPS (or localhost).
  */
-const CACHE_VERSION = 'braintrainer-v3';
+const CACHE_VERSION = 'braintrainer-v4';
 // Scope-relative so the same worker works at the site root (LAN build)
 // and under a subpath such as GitHub Pages' /brainTrainer/.
 const BASE = new URL(self.registration.scope).pathname;

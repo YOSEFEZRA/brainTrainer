@@ -4,6 +4,7 @@ import { GameScreen } from '../../src/components/games/GameShell';
 import { MemoryMatchGame } from '../../src/components/games/MemoryMatchGame';
 import { NumberSequencesGame } from '../../src/components/games/NumberSequencesGame';
 import { ReactionTestGame } from '../../src/components/games/ReactionTestGame';
+import { ReactionTrainerGame } from '../../src/components/games/ReactionTrainerGame';
 import { CodeBreakerGame } from '../../src/components/games/CodeBreakerGame';
 import { StroopGame } from '../../src/components/games/StroopGame';
 import { EmptyState, Screen } from '../../src/components/ui';
@@ -48,6 +49,7 @@ export default function PlayScreen() {
       {game.id === 'number-sequences' ? <NumberSequencesGame {...shared} /> : null}
       {game.id === 'stroop' ? <StroopGame {...shared} /> : null}
       {game.id === 'code-breaker' ? <CodeBreakerGame {...shared} /> : null}
+      {game.id === 'reaction-trainer' ? <ReactionTrainerGame {...shared} /> : null}
     </GameScreen>
   );
 }
