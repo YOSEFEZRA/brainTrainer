@@ -9,7 +9,7 @@ import { dayKey } from './sessions.ts';
  * device's local days, matching services/sessions.ts.
  */
 
-const GAME_IDS: GameId[] = ['memory-match', 'reaction-test', 'number-sequences', 'stroop', 'code-breaker', 'reaction-trainer'];
+const GAME_IDS: GameId[] = ['memory-match', 'reaction-test', 'number-sequences', 'stroop', 'code-breaker', 'reaction-trainer', 'sudoku'];
 const DIFFICULTY_IDS: DifficultyId[] = ['easy', 'medium', 'hard'];
 const WEEKDAY_SHORT_HE = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
 

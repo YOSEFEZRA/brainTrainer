@@ -10,7 +10,7 @@ const standardDifficulties = (easy: string, medium: string, hard: string) => [
 /**
  * The games catalog: metadata for the playable games (three MVP games from
  * Phase 2, Stroop from Phase 6, Code Breaker from Phase 9, Reaction
- * Trainer from Phase 10). Mechanics live
+ * Trainer from Phase 10, Sudoku from Phase 11). Mechanics live
  * in src/services/*-game.ts
  * and src/components/games/.
  */
@@ -154,7 +154,34 @@ export const GAMES: GameDefinition[] = [
     ),
     availableInPhase: 10,
   },
+  {
+    id: 'sudoku',
+    titleHe: 'סודוקו',
+    titleEn: 'Sudoku',
+    category: 'logic-math',
+    categoryLabelHe: 'חשיבה לוגית ומתמטית',
+    taglineHe: 'מלאו את הלוח — כל ספרה פעם אחת בכל שורה, עמודה וריבוע',
+    descriptionHe:
+      'סודוקו קלאסי 9×9 שנוצר מחדש בכל משחק, עם פתרון יחיד מובטח. בוחרים דרגת קושי, ממלאים ספרות, מסמנים מועמדות במצב הערות, ויכולים להשתמש בעד שלושה רמזים. השעון רץ, טעויות נספרות, ובסיום רואים זמן, טעויות ורמזים — והסטטיסטיקה מצטברת לאורך זמן.',
+    instructionsHe: [
+      'בחרו תא ריק ולחצו על ספרה מהלוח שלמטה. מספרים נתונים אי אפשר לשנות.',
+      'בכל שורה, עמודה וריבוע 3×3 כל ספרה 1–9 מופיעה בדיוק פעם אחת.',
+      'מצב הערות מאפשר לסמן ספרות מועמדות קטנות בתא לפני שמחליטים.',
+      'ספרה שגויה תסומן באדום ותיספר כטעות. יש עד 3 רמזים בכל חידה.',
+      'החידה מושלמת כשהלוח מלא ונכון. פחות זמן, טעויות ורמזים = יותר נקודות.',
+    ],
+    estimatedMinutes: 8,
+    accent: '#38BDF8',
+    icon: 'grid-outline',
+    difficulties: standardDifficulties(
+      'כ־42 מספרים נתונים',
+      'כ־33 מספרים נתונים',
+      'כ־27 מספרים נתונים',
+    ),
+    availableInPhase: 11,
+  },
 ];
+
 
 export const CATEGORY_FILTERS: { id: GameCategory | 'all'; labelHe: string }[] = [
   { id: 'all', labelHe: 'הכל' },

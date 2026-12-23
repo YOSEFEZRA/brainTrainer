@@ -4,7 +4,8 @@ export type GameId =
   | 'number-sequences'
   | 'stroop'
   | 'code-breaker'
-  | 'reaction-trainer';
+  | 'reaction-trainer'
+  | 'sudoku';
 
 export type GameCategory = 'memory' | 'reaction' | 'logic-math' | 'attention';
 
@@ -30,7 +31,7 @@ export interface GameDefinition {
   /** Ionicons glyph name, kept as a plain string so catalog data stays UI-light. */
   icon: string;
   difficulties: DifficultyOption[];
-  /** Phase in which the playable game lands. MVP: Phase 2; Stroop: 6; Code Breaker: 9; Reaction Trainer: 10. */
+  /** Phase in which the playable game lands. MVP: Phase 2; Stroop: 6; Code Breaker: 9; Reaction Trainer: 10; Sudoku: 11. */
   availableInPhase: number;
 }
 
@@ -58,7 +59,8 @@ export interface GameResult {
    * incongruentTrials, incongruentAccuracyPercent },
    * code-breaker { attempts, codeAttempts, solveSeconds },
    * reaction-trainer { activations, hits, timeouts, wrongClicks,
-   * accuracyPercent, averageMs, fastestMs }.
+   * accuracyPercent, averageMs, fastestMs },
+   * sudoku { solveSeconds, mistakes, hintsUsed, givens, accuracyPercent }.
    */
   metrics?: Record<string, number>;
 }

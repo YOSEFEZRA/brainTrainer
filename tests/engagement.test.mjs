@@ -175,6 +175,13 @@ test('achievements unlock from real history with derived unlock dates', () => {
       metrics: { trials: 20, correct: 18, accuracyPercent: 90, medianMs: 700 },
     }),
     session({
+      playedAt: day(0, 15),
+      gameId: 'sudoku',
+      difficulty: 'medium',
+      score: 800,
+      metrics: { solveSeconds: 420, mistakes: 1, hintsUsed: 0, givens: 33, accuracyPercent: 97 },
+    }),
+    session({
       playedAt: day(0, 14),
       gameId: 'reaction-trainer',
       score: 750,
@@ -184,8 +191,8 @@ test('achievements unlock from real history with derived unlock dates', () => {
   const byId = Object.fromEntries(achievements(sessions).map((a) => [a.id, a]));
   assert.equal(byId['first-steps'].unlocked, true);
   assert.equal(byId['first-steps'].unlockedAt, day(2));
-  assert.equal(byId['explorer'].unlocked, true); // all six games
-  assert.equal(byId['explorer'].unlockedAt, day(0, 14));
+  assert.equal(byId['explorer'].unlocked, true); // all seven games
+  assert.equal(byId['explorer'].unlockedAt, day(0, 15));
   assert.equal(byId['streak-3'].unlocked, true);
   assert.equal(byId['streak-7'].unlocked, false);
   assert.equal(byId['streak-7'].progress, 3);
@@ -195,7 +202,7 @@ test('achievements unlock from real history with derived unlock dates', () => {
   assert.equal(byId['lightning'].unlocked, true);
   assert.equal(byId['hard-mode'].unlocked, true);
   assert.equal(byId['regular-10'].unlocked, false);
-  assert.equal(byId['regular-10'].progress, 7);
+  assert.equal(byId['regular-10'].progress, 8);
 });
 
 test('first session of a game is not a personal best; ties do not break records', () => {

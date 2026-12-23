@@ -135,7 +135,7 @@ test('rowToSession maps a stored row back to a session', () => {
 
 test('rowToSession rejects unknown games/difficulties instead of crashing', () => {
   const base = {
-    id: 1, game_id: 'sudoku', difficulty: 'easy', score: 1,
+    id: 1, game_id: 'unknown-game', difficulty: 'easy', score: 1,
     headline_he: '', detail_he: '', duration_seconds: 1, played_at: 1, metrics_json: null,
   };
   assert.equal(rowToSession(base), null);
