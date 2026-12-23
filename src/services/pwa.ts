@@ -45,7 +45,15 @@ export function registerServiceWorker(): void {
   if (!('serviceWorker' in navigator)) return;
   // Registration failures (e.g. plain-HTTP LAN) are expected and silent:
   // the app keeps working online in the browser.
-  navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => undefined);
+  // Derive the base path from the manifest link so registration works at
+  // the site root (LAN) and under a subpath (GitHub Pages /brainTrainer/).
+  const manifestHref = document
+    .querySelector('link[rel="manifest"]')
+    ?.getAttribute('href');
+  const base = manifestHref
+    ? new URL(manifestHref, window.location.href).pathname.replace(/manifest\.webmanifest$/, '')
+    : '/';
+  navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch(() => undefined);
 }
 
 export function isStandaloneDisplay(): boolean {

@@ -16,15 +16,18 @@
  * be added to the home screen as a shortcut, but offline caching and the
  * install prompt need HTTPS (or localhost).
  */
-const CACHE_VERSION = 'braintrainer-v1';
+const CACHE_VERSION = 'braintrainer-v2';
+// Scope-relative so the same worker works at the site root (LAN build)
+// and under a subpath such as GitHub Pages' /brainTrainer/.
+const BASE = new URL(self.registration.scope).pathname;
 const CORE_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/icon-maskable-512.png',
-  '/icons/apple-touch-icon.png',
+  BASE,
+  `${BASE}index.html`,
+  `${BASE}manifest.webmanifest`,
+  `${BASE}icons/icon-192.png`,
+  `${BASE}icons/icon-512.png`,
+  `${BASE}icons/icon-maskable-512.png`,
+  `${BASE}icons/apple-touch-icon.png`,
 ];
 
 self.addEventListener('install', (event) => {
@@ -58,11 +61,11 @@ self.addEventListener('fetch', (event) => {
       fetch(request)
         .then((response) => {
           const copy = response.clone();
-          caches.open(CACHE_VERSION).then((cache) => cache.put('/index.html', copy));
+          caches.open(CACHE_VERSION).then((cache) => cache.put(`${BASE}index.html`, copy));
           return response;
         })
         .catch(() =>
-          caches.match('/index.html').then((cached) => cached || caches.match('/')),
+          caches.match(`${BASE}index.html`).then((cached) => cached || caches.match(BASE)),
         ),
     );
     return;
